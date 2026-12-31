@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { clamp, lerp, smooth } from './animator';
 import type { BorisDay1Rig, VictorDay1Rig } from './day1Rigs';
 
@@ -29,6 +30,8 @@ export interface Day1BeatState {
   kindlingPlaced: boolean;
   /** Whether Boris's mug is placed on the workbench (true) or still carried (false) */
   mugPlaced: boolean;
+  /** Dynamic cinema exposure multiplier (cool exterior vs warm workshop) */
+  exposure: number;
   /** Camera position + lookAt target in world meters */
   camPos: [number, number, number];
   camTarget: [number, number, number];
@@ -43,6 +46,12 @@ function seg(t: number, a: number, b: number): number {
 
 function band(t: number, a: number, b: number, c: number, d: number): number {
   return seg(t, a, b) * (1 - seg(t, c, d));
+}
+
+/** Shortest-path angle lerp so turns never spin the long way around. */
+function lerpAngle(a: number, b: number, t: number): number {
+  const diff = ((((b - a) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  return a + diff * t;
 }
 
 /** Asymmetric organic breathing wave: ~38% inhale, ~8% hold, ~54% exhale */
@@ -66,24 +75,204 @@ function blinkAmount(t: number, seedOffset: number): number {
   return 1 - smooth((dt - 0.06) / 0.16);
 }
 
-/** Smooth polyline interpolation helper for grounded character paths */
-function lerpVec2(
-  pts: Array<{ t: number; x: number; z: number }>,
-  t: number
-): [number, number, number] {
-  if (t <= pts[0].t) return [pts[0].x, pts[0].z, 0];
+interface Waypoint {
+  t: number;
+  x: number;
+  z: number;
+  /** Optional resting facing angle (radians) when paused at this waypoint */
+  face?: number;
+}
+
+/**
+ * Evaluates a collision-free path with smooth position, speed-weighted walk cycle,
+ * and automatic velocity-aligned heading (zero sideways moonwalking through doors!).
+ */
+function samplePath(pts: Waypoint[], t: number): { x: number; z: number; walkAmt: number; heading: number } {
+  if (t <= pts[0].t) {
+    return { x: pts[0].x, z: pts[0].z, walkAmt: 0, heading: pts[0].face ?? Math.PI };
+  }
+  const last = pts[pts.length - 1];
+  if (t >= last.t) {
+    return { x: last.x, z: last.z, walkAmt: 0, heading: last.face ?? Math.PI };
+  }
+
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i];
     const b = pts[i + 1];
     if (t >= a.t && t <= b.t) {
-      const k = seg(t, a.t, b.t);
-      const dist = Math.hypot(b.x - a.x, b.z - a.z);
-      const moving = dist > 0.08 && t > a.t + 0.05 && t < b.t - 0.05 ? Math.sin(k * Math.PI) : 0;
-      return [lerp(a.x, b.x, k), lerp(a.z, b.z, k), moving];
+      const dur = Math.max(0.001, b.t - a.t);
+      const u = clamp((t - a.t) / dur, 0, 1);
+      const k = smooth(u);
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const dist = Math.hypot(dx, dz);
+      const x = lerp(a.x, b.x, k);
+      const z = lerp(a.z, b.z, k);
+
+      if (dist < 0.05) {
+        // Stationary pause / pivot turn between waypoint facings
+        const h0 = a.face ?? Math.PI;
+        const h1 = b.face ?? h0;
+        return { x, z, walkAmt: 0, heading: lerpAngle(h0, h1, k) };
+      }
+
+      const travelHeading = Math.atan2(dx, dz);
+      const startFace = a.face ?? travelHeading;
+      const endFace = b.face ?? travelHeading;
+
+      // Smoothly turn into the travel direction at the start and toward resting face at the end
+      let heading = travelHeading;
+      if (u < 0.18) heading = lerpAngle(startFace, travelHeading, smooth(u / 0.18));
+      else if (u > 0.82 && b.face !== undefined) heading = lerpAngle(travelHeading, endFace, smooth((u - 0.82) / 0.18));
+
+      const walkAmt = Math.sin(u * Math.PI);
+      return { x, z, walkAmt, heading };
     }
   }
-  const last = pts[pts.length - 1];
-  return [last.x, last.z, 0];
+  return { x: last.x, z: last.z, walkAmt: 0, heading: last.face ?? Math.PI };
+}
+
+/**
+ * Motivated prestige-cinema shots using Catmull-Rom-smoothed motion + subtle breathing drift.
+ * Explicitly follows Victor straight OUT the double doors AND straight BACK IN around the workbench!
+ */
+interface ShotDef {
+  t0: number;
+  t1: number;
+  pos: [number, number, number][];
+  target: [number, number, number][];
+  fov0: number;
+  fov1: number;
+  /** Subtle handheld breathing amplitude in meters (0 = locked tripod) */
+  drift: number;
+}
+
+const SHOTS: ShotDef[] = [
+  // Shot 1: Low-angle cold pre-dawn crane establishing glowing amber workshop perched on cliff ridge
+  {
+    t0: 0.0,
+    t1: 5.5,
+    pos: [[9.6, 5.1, -20.5], [7.2, 4.1, -17.5], [5.8, 3.6, -15.2]],
+    target: [[0.0, 1.35, -3.5], [0.2, 1.45, -3.8]],
+    fov0: 44,
+    fov1: 42,
+    drift: 0.0,
+  },
+  // Shot 2: Theatrical wide workshop glide framing hearth embers, iron mask rack, Boris & Victor
+  {
+    t0: 5.5,
+    t1: 11.4,
+    pos: [[-0.9, 1.98, 4.45], [-0.1, 1.92, 3.35], [0.55, 1.84, 1.85]],
+    target: [[-0.65, 1.25, -2.5], [0.95, 1.32, -3.2], [2.1, 1.32, -3.35]],
+    fov0: 46,
+    fov1: 40,
+    drift: 0.012,
+  },
+  // Shot 3: Intimate two-shot toward arched frosted chalk-equation window
+  {
+    t0: 11.4,
+    t1: 20.5,
+    pos: [[0.65, 1.72, 0.35], [1.15, 1.66, -0.45], [1.65, 1.64, -1.15]],
+    target: [[2.55, 1.42, -4.15], [3.05, 1.52, -4.65]],
+    fov0: 38,
+    fov1: 35,
+    drift: 0.016,
+  },
+  // Shot 4: Telephoto over-shoulder push as snow stalls and begins rising upward
+  {
+    t0: 20.5,
+    t1: 25.0,
+    pos: [[2.05, 1.64, -1.35], [2.35, 1.6, -1.85]],
+    target: [[3.35, 1.58, -5.2], [3.35, 1.72, -6.2]],
+    fov0: 34,
+    fov1: 32,
+    drift: 0.01,
+  },
+  // Shot 5: Crisp side-front 3/4 framing of brass pocket watch, astrolabe & linen-wrapped face
+  {
+    t0: 25.0,
+    t1: 30.2,
+    pos: [[4.95, 1.68, -1.65], [4.75, 1.62, -1.95]],
+    target: [[3.05, 1.28, -3.15], [3.15, 1.3, -3.0]],
+    fov0: 40,
+    fov1: 37,
+    drift: 0.014,
+  },
+  // Shot 6: Low tracking dolly following Victor across open floor straight OUT the double balcony doors
+  {
+    t0: 30.2,
+    t1: 40.0,
+    pos: [[2.05, 1.62, 0.85], [1.15, 1.76, -0.35], [0.45, 1.78, -2.55]],
+    target: [[1.6, 1.35, -3.2], [0.0, 1.45, -5.2], [0.0, 1.48, -7.2]],
+    fov0: 42,
+    fov1: 44,
+    drift: 0.015,
+  },
+  // Shot 7: Grand locked balcony reveal — bell tower, Castle Doom spires, black hairline sky seam & inverted city
+  {
+    t0: 40.0,
+    t1: 46.5,
+    pos: [[1.65, 1.75, -6.45], [1.45, 1.82, -6.58]],
+    target: [[-0.35, 4.9, -24.0], [-0.35, 5.85, -24.0]],
+    fov0: 48,
+    fov1: 54,
+    drift: 0.004,
+  },
+  // Shot 8: Quiet close-profile of Victor on balcony exhaling upward vapor before turning inside
+  {
+    t0: 46.5,
+    t1: 50.2,
+    pos: [[1.65, 1.66, -6.78], [1.55, 1.68, -6.65]],
+    target: [[0.0, 1.48, -7.15], [0.0, 1.45, -6.95]],
+    fov0: 36,
+    fov1: 35,
+    drift: 0.01,
+  },
+  // Shot 9: REVERSE LEAD-IN DOLLY inside the warm workshop watching Victor walk BACK IN through the open doors
+  //         and curve cleanly around the front of the workbench & stool!
+  {
+    t0: 50.2,
+    t1: 56.8,
+    pos: [[1.15, 1.66, 0.95], [1.65, 1.62, 0.35], [2.15, 1.56, -0.75]],
+    target: [[0.0, 1.42, -5.2], [1.35, 1.32, -2.65], [3.65, 1.24, -3.25]],
+    fov0: 42,
+    fov1: 44,
+    drift: 0.015,
+  },
+  // Shot 10: Slow creeping golden-ratio push on Victor's linen-wrapped face, trembling hand & glowing copper radio dial
+  {
+    t0: 56.8,
+    t1: 68.0,
+    pos: [[2.45, 1.56, -1.65], [2.18, 1.54, -1.92], [2.05, 1.52, -2.02]],
+    target: [[4.05, 1.28, -3.62], [4.08, 1.32, -3.72], [4.08, 1.3, -3.76]],
+    fov0: 46,
+    fov1: 43,
+    drift: 0.012,
+  },
+];
+
+function evalShotCam(t: number): { pos: [number, number, number]; target: [number, number, number]; fov: number } {
+  const shot = SHOTS.find((s) => t >= s.t0 && t <= s.t1) ?? SHOTS[SHOTS.length - 1];
+  const u = smooth(clamp((t - shot.t0) / Math.max(0.001, shot.t1 - shot.t0), 0, 1));
+
+  const posPts = shot.pos.map((p) => new THREE.Vector3(...p));
+  const tgtPts = shot.target.map((p) => new THREE.Vector3(...p));
+  const p = posPts.length >= 3
+    ? new THREE.CatmullRomCurve3(posPts, false, 'catmullrom', 0.4).getPoint(u)
+    : posPts[0].clone().lerp(posPts[posPts.length - 1], u);
+  const g = tgtPts.length >= 3
+    ? new THREE.CatmullRomCurve3(tgtPts, false, 'catmullrom', 0.4).getPoint(u)
+    : tgtPts[0].clone().lerp(tgtPts[tgtPts.length - 1], u);
+
+  // Subtle organic cinema handheld micro-breathing
+  const bx = Math.sin(t * 0.85) * shot.drift;
+  const by = Math.sin(t * 1.17 + 0.8) * shot.drift * 0.7;
+
+  return {
+    pos: [p.x + bx, p.y + by, p.z],
+    target: [g.x + bx * 0.3, g.y + by * 0.3, g.z],
+    fov: lerp(shot.fov0, shot.fov1, u),
+  };
 }
 
 export function computeDay1State(rawTime: number): Day1BeatState {
@@ -91,15 +280,18 @@ export function computeDay1State(rawTime: number): Day1BeatState {
 
   const windFactor = 1.0 - seg(t, 14.0, 19.5);
   const snowInvert = seg(t, 18.5, 27.5);
-  const doorOpen = seg(t, 33.2, 37.2);
-  const seamReveal = seg(t, 36.5, 45.0);
+  const doorOpen = seg(t, 34.4, 36.6); // Opens smoothly right as Victor reaches threshold, stays open for return!
+  const seamReveal = seg(t, 37.5, 44.5);
   const radioActive = seg(t, 50.0, 52.8);
   const bellAlive = 1.0 - seg(t, 42.5, 43.2);
   const vaporIntensity = band(t, 41.0, 42.2, 46.2, 48.6);
 
-  // Boris detaches real kindling at hearth first, then sets enamel mug on workbench
   const kindlingPlaced = t >= 6.4;
   const mugPlaced = t >= 10.6;
+
+  // Dynamic exposure shifts softly between cold exterior (0.97) and warm tungsten workshop (1.07)
+  const isExterior = 1 - seg(t, 4.0, 5.8) + band(t, 39.2, 40.5, 50.4, 52.0);
+  const exposure = lerp(1.07, 0.98, clamp(isExterior, 0, 1));
 
   let beatLabel = 'Latveria — The Morning Before';
   let speaker = '';
@@ -129,22 +321,22 @@ export function computeDay1State(rawTime: number): Day1BeatState {
       speaker = 'BORIS';
       subtitle = 'Same wind as yesterday. Took my hat right off the gatepost.';
     }
-  } else if (t < 29.5) {
+  } else if (t < 30.0) {
     beatLabel = 'Upward Snow';
     if (t >= 21.2 && t < 23.0) {
       speaker = 'VICTOR';
       subtitle = 'Look at the snow.';
-    } else if (t >= 26.0 && t < 28.9) {
+    } else if (t >= 26.0 && t < 29.1) {
       speaker = 'VICTOR';
       subtitle = 'Seventeen minutes early.';
     }
-  } else if (t < 39.2) {
+  } else if (t < 40.0) {
     beatLabel = 'The Balcony Doors';
-    if (t >= 29.6 && t < 32.0) {
+    if (t >= 30.2 && t < 32.6) {
       speaker = 'BORIS';
       subtitle = 'Victor… what is that?';
     }
-  } else if (t < 50.0) {
+  } else if (t < 50.2) {
     beatLabel = 'The Seam in the Sky';
     if (t >= 43.2 && t < 46.2) {
       speaker = 'VICTOR';
@@ -155,7 +347,7 @@ export function computeDay1State(rawTime: number): Day1BeatState {
     }
   } else if (t < 58.0) {
     beatLabel = 'Four Years of Silence';
-    if (t >= 52.8 && t < 54.8) {
+    if (t >= 52.6 && t < 54.8) {
       speaker = 'BORIS';
       subtitle = 'Victor…';
     }
@@ -170,46 +362,7 @@ export function computeDay1State(rawTime: number): Day1BeatState {
     }
   }
 
-  // Camera keys aligned strictly to AI Studio's day1World anchors:
-  // windowFocus (3.35, 2.52, -4.92), workbench (3.15, 0.92, -3.85), radio (4.02, 0.92, -3.96),
-  // maskRack (-2.45, 1.48, -3.88), hearth (-5.6, 0, -0.2), balconySpot (0, -0.04, -7.2)
-  type CamKey = { t: number; pos: [number, number, number]; target: [number, number, number]; fov: number };
-  const keys: CamKey[] = [
-    // Cold pre-dawn exterior establishing Castle Doom ridge, snow balcony & glowing amber workshop window
-    { t: 0.0, pos: [8.2, 4.4, -18.5], target: [0.2, 1.4, -3.5], fov: 46 },
-    // Wide theatrical workshop interior framing hearth, unpolished mask, Boris & Victor at right chalk window
-    { t: 5.5, pos: [-0.45, 2.15, 4.2], target: [0.0, 1.32, -2.9], fov: 48 },
-    // Hold across workshop as Boris places kindling & glances toward mask / walks to workbench
-    { t: 10.6, pos: [0.45, 1.85, 1.65], target: [2.05, 1.25, -3.35], fov: 41 },
-    // Quiet two-shot at the arched frosted chalk-equation window
-    { t: 16.5, pos: [0.95, 1.75, -0.35], target: [2.85, 1.5, -4.3], fov: 39 },
-    // Push closer past Victor's linen-wrapped shoulder as snow stalls & rises
-    { t: 23.0, pos: [2.1, 1.68, -1.6], target: [3.35, 1.58, -5.2], fov: 36 },
-    // 3/4 side-front framing for brass pocket watch, astrolabe, mug & humming radio (clear view!)
-    { t: 27.2, pos: [4.9, 1.72, -1.65], target: [2.85, 1.25, -3.45], fov: 46 },
-    // Track Victor across workshop opening the tall double balcony doors
-    { t: 35.8, pos: [1.75, 1.92, 0.35], target: [0.0, 1.45, -5.8], fov: 42 },
-    // Clear balcony shot OUTSIDE the doorway: bell tower, Castle Doom spires, hairline black sky seam & inverted city!
-    { t: 43.2, pos: [1.45, 1.85, -6.55], target: [-0.35, 5.8, -24.0], fov: 54 },
-    // Quiet close-profile of Victor on balcony exhaling upward vapor
-    { t: 49.0, pos: [1.65, 1.7, -6.75], target: [0.0, 1.52, -7.2], fov: 36 },
-    // Back inside over star-charts framing humming copper radio dial
-    { t: 55.2, pos: [2.35, 1.58, -2.15], target: [4.05, 1.15, -3.85], fov: 44 },
-    // Final locked frame: clear side-angle of Victor's linen-wrapped face & trembling hand over the glowing copper radio dial!
-    { t: 62.0, pos: [2.15, 1.56, -1.95], target: [4.08, 1.32, -3.72], fov: 49 },
-    { t: 68.0, pos: [2.25, 1.54, -2.02], target: [4.08, 1.3, -3.75], fov: 48 },
-  ];
-
-  let k0 = keys[0];
-  let k1 = keys[keys.length - 1];
-  for (let i = 0; i < keys.length - 1; i++) {
-    if (t >= keys[i].t && t <= keys[i + 1].t) {
-      k0 = keys[i];
-      k1 = keys[i + 1];
-      break;
-    }
-  }
-  const kt = seg(t, k0.t, k1.t);
+  const cam = evalShotCam(t);
   return {
     progress: t / DAY1_DURATION,
     time: t,
@@ -225,64 +378,76 @@ export function computeDay1State(rawTime: number): Day1BeatState {
     vaporIntensity,
     kindlingPlaced,
     mugPlaced,
-    camPos: [lerp(k0.pos[0], k1.pos[0], kt), lerp(k0.pos[1], k1.pos[1], kt), lerp(k0.pos[2], k1.pos[2], kt)],
-    camTarget: [lerp(k0.target[0], k1.target[0], kt), lerp(k0.target[1], k1.target[1], kt), lerp(k0.target[2], k1.target[2], kt)],
-    camFov: lerp(k0.fov, k1.fov, kt),
+    exposure,
+    camPos: cam.pos,
+    camTarget: cam.target,
+    camFov: cam.fov,
   };
 }
 
 /**
- * Victor von Doom — grounded Day 1 performance aligned strictly to day1World anchors:
- * Workbench sits at x∈[1.38,4.92], z∈[-4.43,-3.27], y=0.92; stool at (2.4,-2.55); doors at (0,-5); balcony at (0,-7.2).
+ * Victor von Doom — 100% wall-free, furniture-free path BOTH OUT and BACK IN through the open double doors!
+ * Doorway opening: x ∈ [-1.35, +1.35], z = -5.0
+ * Workbench footprint: x ∈ [1.38, 4.92], z ∈ [-4.43, -3.27]
+ * Stool footprint: center (2.4, -2.55), r = 0.24
  */
+const VICTOR_PATH: Waypoint[] = [
+  // At arched frosted chalk-equation window
+  { t: 0.0, x: 3.35, z: -2.85, face: Math.PI },
+  { t: 30.2, x: 3.35, z: -2.85, face: Math.PI },
+  // Step straight back clear of workbench & stool
+  { t: 31.3, x: 3.35, z: -1.75 },
+  // Walk cleanly west across open floor (clears stool by 0.56m and Boris by 1.2m)
+  { t: 33.1, x: 0.0, z: -1.75 },
+  // Walk straight north up to closed double doors
+  { t: 34.4, x: 0.0, z: -4.15, face: Math.PI },
+  // Pause while unlatching & doors swing outward
+  { t: 36.2, x: 0.0, z: -4.15, face: Math.PI },
+  // Stride straight through DEAD-CENTER of open double doors (x=0, z=-5.0) onto stone balcony
+  { t: 39.8, x: 0.0, z: -7.15, face: Math.PI },
+  // Hold at parapet facing north sky seam
+  { t: 49.8, x: 0.0, z: -7.15, face: Math.PI },
+  // Pivot cleanly 180° on the balcony to face back inside (+Z)
+  { t: 50.6, x: 0.0, z: -7.15, face: 0 },
+  // Walk straight BACK IN through DEAD-CENTER of open double doors (x=0, z=-5.0)!
+  { t: 52.0, x: 0.0, z: -4.95 },
+  // Clear threshold deep into workshop before turning east (1.0m+ south of workbench front!)
+  { t: 53.0, x: 0.0, z: -2.25 },
+  // Curve cleanly across open floor AROUND the front of the stool (2.4,-2.55) and workbench
+  { t: 54.6, x: 2.35, z: -1.65 },
+  { t: 55.8, x: 4.58, z: -1.95 },
+  // Step forward beside the glowing shortwave radio and face northwest toward the copper dial
+  { t: 56.9, x: 4.58, z: -2.92, face: -Math.PI * 0.72 },
+  { t: 68.0, x: 4.58, z: -2.92, face: -Math.PI * 0.72 },
+];
+
 export function applyVictorDay1Pose(rig: VictorDay1Rig, state: Day1BeatState): void {
   const t = state.time;
 
   const wWrite = 1 - seg(t, 13.5, 15.0);
   const wPause = band(t, 13.5, 15.0, 23.0, 24.5);
-  const wWatch = band(t, 24.0, 25.5, 29.0, 30.8);
-  const wTurnDoor = band(t, 30.8, 32.8, 36.6, 38.0);
-  const wBalcony = band(t, 37.5, 40.0, 49.0, 51.0);
-  const wRadio = seg(t, 52.8, 56.8);
+  const wWatch = band(t, 24.0, 25.5, 29.0, 30.2);
+  const wTurnDoor = band(t, 34.0, 34.8, 36.2, 37.0);
+  const wBalcony = band(t, 39.2, 40.5, 49.4, 50.4);
+  const wRadio = seg(t, 56.2, 58.0);
 
-  const [px, pz, walkAmt] = lerpVec2(
-    [
-      { t: 0, x: 3.35, z: -2.85 },
-      { t: 30.5, x: 3.35, z: -2.85 },
-      { t: 33.4, x: 0.0, z: -4.15 },
-      { t: 36.2, x: 0.0, z: -4.15 },
-      { t: 40.2, x: 0.0, z: -7.15 },
-      { t: 49.8, x: 0.0, z: -7.15 },
-      { t: 55.2, x: 4.58, z: -2.92 },
-      { t: 68.0, x: 4.58, z: -2.92 },
-    ],
-    t
-  );
-
-  // Facing angles aligned to destination (Pi = facing north -Z window/balcony)
-  let rotY = Math.PI;
-  if (t >= 30.5 && t < 33.5) rotY = lerp(Math.PI, -Math.PI * 0.62, band(t, 30.5, 31.2, 32.6, 33.4));
-  else if (t >= 33.5 && t < 49.8) rotY = Math.PI;
-  else if (t >= 49.8 && t < 54.0) rotY = lerp(Math.PI, Math.PI * 0.34, seg(t, 49.8, 51.0));
-  else if (t >= 54.0) rotY = lerp(Math.PI * 0.34, -Math.PI * 0.72, seg(t, 54.0, 55.8));
-
+  const pos = samplePath(VICTOR_PATH, t);
+  const walkAmt = pos.walkAmt;
   const walkPhase = t * 5.2;
   const bob = walkAmt * Math.abs(Math.sin(walkPhase)) * 0.04;
 
-  rig.root.position.set(px, 0, pz);
-  rig.root.rotation.set(0, rotY, 0);
+  rig.root.position.set(pos.x, 0, pos.z);
+  rig.root.rotation.set(0, pos.heading, 0);
   rig.bodyPivot.position.set(0, 2.24 + bob / rig.scaleFactor, 0);
 
-  // Asymmetric organic breathing (~0.20 Hz exhausted insomniac)
   const breathSuppress = 0.25 * wPause + 0.55 * wRadio;
   const b = breathWave(t * 0.20) * (1 - breathSuppress);
   const deepExhale = band(t, 41.0, 41.8, 43.5, 45.2);
 
   const leanX = 0.07 + 0.05 * wWrite + 0.04 * wWatch + 0.08 * wBalcony + 0.16 * wRadio + deepExhale * 0.06;
-  rig.torso.rotation.set(leanX, wTurnDoor * -0.14, 0);
+  rig.torso.rotation.set(leanX, wTurnDoor * -0.1, 0);
   rig.torso.scale.set(1 + b * 0.015, 1 + b * 0.009, 1 + b * 0.024);
 
-  // Eyes lead head -> head leads shoulders
   const headLeadX =
     -0.08 * wWrite +
     0.04 * wPause +
@@ -318,7 +483,6 @@ export function applyVictorDay1Pose(rig: VictorDay1Rig, state: Day1BeatState): v
   rig.face.lLowerLid.position.y = 0.06 - 0.128 + squint * 0.018;
   rig.face.rLowerLid.position.y = 0.06 - 0.128 + squint * 0.018;
 
-  // Exposed brow + coupled linen brow overlay (~40% amplitude)
   const browTension = 0.16 * wWrite + 0.45 * wPause + 0.35 * wWatch + 0.3 * wBalcony + 0.55 * wRadio;
   rig.face.exposedBrow.position.y = 0.22 - browTension * 0.024;
   rig.face.exposedBrow.rotation.z = -0.06 - browTension * 0.16;
@@ -327,10 +491,10 @@ export function applyVictorDay1Pose(rig: VictorDay1Rig, state: Day1BeatState): v
     rig.face.linenBrowOverlay.rotation.z = 0.12 + browTension * 0.065;
   }
 
-  // Right arm: chalk strokes -> stillness pause -> pocket watch click -> unlatch door -> rail -> trembling radio hover
   const chalkStrokeX = Math.sin(t * 2.8) * 0.07 + Math.sin(t * 6.3) * 0.025;
   const chalkStrokeY = Math.cos(t * 1.9) * 0.05;
   const radioTremor = Math.sin(t * 15.0) * 0.008 + Math.cos(t * 21.0) * 0.005;
+  const stride = Math.sin(walkPhase) * 0.36 * walkAmt;
 
   const idleW = Math.max(0, 1 - wWrite - wPause - wWatch - wTurnDoor - wBalcony - wRadio);
   const rShX =
@@ -340,14 +504,14 @@ export function applyVictorDay1Pose(rig: VictorDay1Rig, state: Day1BeatState): v
     -1.02 * wTurnDoor +
     -0.68 * wBalcony +
     (-1.08 + radioTremor) * wRadio +
-    -0.08 * idleW;
+    (-0.08 - stride * 0.42) * idleW;
   const rShZ = -0.14 * wWrite - 0.1 * wPause + 0.18 * wWatch - 0.12 * wTurnDoor - 0.08 * wBalcony - 0.05 * wRadio;
   const rShY = (0.28 + chalkStrokeX) * wWrite + 0.18 * wWatch + 0.12 * wRadio;
 
   rig.rShoulder.position.set(-1.32, 0.98 - 0.045 + b * 0.018, 0.03);
   rig.rShoulder.rotation.set(rShX, rShY, rShZ);
   rig.rElbow.rotation.set(
-    -0.46 * wWrite - 0.42 * wPause - 0.72 * wWatch - 0.34 * wTurnDoor - 0.56 * wBalcony - 0.44 * wRadio,
+    -0.46 * wWrite - 0.42 * wPause - 0.72 * wWatch - 0.34 * wTurnDoor - 0.56 * wBalcony - 0.44 * wRadio - 0.12 * walkAmt,
     0,
     wTurnDoor * -0.45 + wWrite * 0.18
   );
@@ -358,13 +522,12 @@ export function applyVictorDay1Pose(rig: VictorDay1Rig, state: Day1BeatState): v
   );
   rig.rHand.fingers.rotation.x = 0.25 + 0.38 * wWrite - 0.18 * wRadio;
 
-  // Left arm (bridal silk ribbon chain parented to wrist!)
   const lShX =
-    -0.18 * wWrite - 0.14 * wPause - 0.88 * wWatch - 0.86 * wTurnDoor - 0.68 * wBalcony - 0.55 * wRadio;
+    -0.18 * wWrite - 0.14 * wPause - 0.88 * wWatch - 0.86 * wTurnDoor - 0.68 * wBalcony - 0.55 * wRadio + stride * 0.42 * idleW;
   rig.lShoulder.position.set(1.32, 0.98 - 0.048 + b * 0.018, 0.03);
   rig.lShoulder.rotation.set(lShX, -0.14 * wWatch, 0.08 + 0.12 * wWatch);
   rig.lElbow.rotation.set(
-    -0.32 * wWrite - 0.85 * wWatch - 0.35 * wTurnDoor - 0.56 * wBalcony - 0.62 * wRadio,
+    -0.32 * wWrite - 0.85 * wWatch - 0.35 * wTurnDoor - 0.56 * wBalcony - 0.62 * wRadio - 0.12 * walkAmt,
     0,
     0.15 * wWatch
   );
@@ -376,7 +539,6 @@ export function applyVictorDay1Pose(rig: VictorDay1Rig, state: Day1BeatState): v
   const lidOpen = band(t, 25.45, 25.6, 27.6, 27.85);
   rig.watchLidPivot.rotation.x = -lidOpen * 1.85;
 
-  const stride = Math.sin(walkPhase) * 0.36 * walkAmt;
   rig.rHip.rotation.set(stride, 0, -0.02);
   rig.lHip.rotation.set(-stride, 0, 0.02);
   rig.rKnee.rotation.set(Math.max(0, -stride * 0.9), 0, 0);
@@ -389,7 +551,7 @@ export function applyVictorDay1Pose(rig: VictorDay1Rig, state: Day1BeatState): v
   rig.coatFlaps.sideL.rotation.z = -0.03 - breeze * 0.3;
   rig.coatFlaps.sideR.rotation.z = 0.03 + breeze * 0.3;
 
-  const silkWind = 0.05 + wBalcony * 0.38 * Math.max(0.2, state.windFactor) + walkAmt * 0.22;
+  const silkWind = 0.05 + wBalcony * 0.38 * Math.max(0.2, state.windFactor) + walkAmt * 0.24;
   for (let i = 0; i < rig.silkSegs.length; i++) {
     const lag = i * 0.45;
     rig.silkSegs[i].rotation.set(
@@ -400,10 +562,19 @@ export function applyVictorDay1Pose(rig: VictorDay1Rig, state: Day1BeatState): v
   }
 }
 
-/**
- * Boris — grounded Day 1 caretaker performance aligned strictly to day1World anchors:
- * hearthKindlingSpot (-4.68, 0.08, 1.02), mugSpot (2.26, 0.92, -3.56), maskRackSpot (-2.45, 1.48, -3.88).
- */
+const BORIS_PATH: Waypoint[] = [
+  { t: 0.0, x: -2.2, z: 2.3, face: -Math.PI * 0.58 },
+  { t: 5.2, x: -3.92, z: 1.02, face: -Math.PI * 0.55 },
+  { t: 7.4, x: -3.92, z: 1.02, face: -Math.PI * 0.55 },
+  // Walk across open floor to workbench left corner
+  { t: 9.8, x: 1.78, z: -2.85, face: Math.PI * 0.85 },
+  { t: 16.4, x: 1.78, z: -2.85, face: Math.PI * 0.88 },
+  { t: 20.4, x: 1.45, z: -2.95, face: Math.PI * 0.82 },
+  // Step gently aside toward radio when Victor returns
+  { t: 52.5, x: 1.45, z: -2.95, face: Math.PI * 0.68 },
+  { t: 68.0, x: 1.45, z: -2.95, face: Math.PI * 0.62 },
+];
+
 export function applyBorisDay1Pose(rig: BorisDay1Rig, state: Day1BeatState): void {
   const t = state.time;
 
@@ -414,33 +585,14 @@ export function applyBorisDay1Pose(rig: BorisDay1Rig, state: Day1BeatState): voi
   const wSnowFreeze = seg(t, 21.8, 25.0);
   const wLookRadio = seg(t, 50.8, 54.0);
 
-  const [px, pz, walkAmt] = lerpVec2(
-    [
-      { t: 0.0, x: -2.2, z: 2.3 },
-      { t: 5.2, x: -3.92, z: 1.02 },
-      { t: 7.4, x: -3.92, z: 1.02 },
-      { t: 9.8, x: 1.78, z: -2.85 },
-      { t: 16.4, x: 1.78, z: -2.85 },
-      { t: 20.4, x: 1.45, z: -2.95 },
-      { t: 68.0, x: 1.45, z: -2.95 },
-    ],
-    t
-  );
-
-  // Rotate cleanly toward hearth (-X), workbench (-Z/+X), mask rack (-X/-Z), window, then radio
-  let rotY = -Math.PI * 0.58;
-  if (t >= 7.3 && t < 10.0) rotY = lerp(-Math.PI * 0.58, Math.PI * 0.65, seg(t, 7.3, 8.6));
-  else if (t >= 10.0 && t < 12.0) rotY = lerp(Math.PI * 0.65, Math.PI * 0.88, seg(t, 10.0, 11.2));
-  else if (t >= 12.0 && t < 16.5) rotY = lerp(Math.PI * 0.88, -Math.PI * 0.72, band(t, 12.0, 12.8, 15.0, 16.0));
-  else if (t >= 16.5 && t < 50.6) rotY = lerp(Math.PI * 0.88, Math.PI * 0.78, seg(t, 16.5, 20.0));
-  else if (t >= 50.6) rotY = lerp(Math.PI * 0.78, Math.PI * 0.62, seg(t, 50.6, 53.0));
-
+  const pos = samplePath(BORIS_PATH, t);
+  const walkAmt = pos.walkAmt;
   const walkPhase = t * 4.1;
   const waddleZ = Math.sin(walkPhase) * 0.03 * walkAmt;
   const bob = Math.abs(Math.sin(walkPhase)) * 0.045 * walkAmt;
 
-  rig.root.position.set(px, 0, pz);
-  rig.root.rotation.set(0, rotY, 0);
+  rig.root.position.set(pos.x, 0, pos.z);
+  rig.root.rotation.set(0, pos.heading, 0);
   rig.bodyPivot.position.set(0, 2.2 + bob / rig.scaleFactor, 0);
 
   const freezeStop = band(t, 22.0, 22.4, 23.4, 24.4);
@@ -452,7 +604,6 @@ export function applyBorisDay1Pose(rig: BorisDay1Rig, state: Day1BeatState): voi
   rig.torso.rotation.set(0.11 + bend + recoil, wGlanceMask * -0.18 + wLookRadio * 0.16, waddleZ);
   rig.torso.scale.set(1 + b * 0.018, 1 + b * 0.01, 1 + b * 0.026);
 
-  // Eyes lead head when glancing at unpolished iron mask & upward snow
   const maskLeadY = band(t, 12.0, 12.3, 14.8, 15.6) * -0.38;
   const maskHeadY = wGlanceMask * -0.32;
   const upSnowEyeX = wSnowFreeze * -0.34;
@@ -481,14 +632,12 @@ export function applyBorisDay1Pose(rig: BorisDay1Rig, state: Day1BeatState): voi
     rig.face.otherBrow.rotation.z = 0.05 + wGlanceMask * 0.12 - wSnowFreeze * 0.1;
   }
 
-  // Right arm: carries real enamel mug LEVEL (counter-pitch) until mugPlaced
   const carryMug = state.mugPlaced ? 0 : 1;
   rig.rShoulder.position.set(-1.48, 0.96 - 0.04 + b * 0.02, 0.02);
   rig.rShoulder.rotation.set(carryMug * -0.62 + wSetMug * -0.82 + wApproachWindow * -0.1, 0, -0.08);
   rig.rElbow.rotation.set(carryMug * -0.95 + wSetMug * -0.42 - 0.15, 0, 0);
   rig.rHand.pivot.rotation.set(carryMug * 1.48, 0, 0);
 
-  // Left arm: cradles real kindling bundle until kindlingPlaced
   const carryKindling = state.kindlingPlaced ? 0 : 1;
   rig.lShoulder.position.set(1.48, 0.96 - 0.065 + b * 0.02, 0.04);
   rig.lShoulder.rotation.set(carryKindling * -0.58 + wSetKindling * -0.8, carryKindling * 0.22, carryKindling * 0.18 + 0.08);

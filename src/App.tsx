@@ -318,6 +318,11 @@ export default function App() {
         (vaporGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
       }
 
+      // Dynamic exposure grade between cold exterior and warm amber workshop
+      if (Math.abs(renderer.toneMappingExposure - beat.exposure) > 0.004) {
+        renderer.toneMappingExposure = beat.exposure;
+      }
+
       // Camera: smooth film curve in Film mode, user OrbitControls in Explore mode
       if (forceCam || stateRef.current.mode === 'film') {
         camera.position.set(...beat.camPos);
@@ -509,8 +514,28 @@ export default function App() {
         className="absolute inset-0 h-full w-full"
       />
 
+      {/* Subtle Cinema Vignette & Anamorphic Widescreen Framing (zero WebGL / backdrop-filter overhead) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[5]"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, transparent 58%, rgba(4, 7, 13, 0.56) 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 right-0 top-0 z-[6] bg-black transition-[height] duration-500"
+        style={{ height: mode === 'film' ? '5.2vh' : '0vh' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 left-0 right-0 z-[6] bg-black transition-[height] duration-500"
+        style={{ height: mode === 'film' ? '5.2vh' : '0vh' }}
+      />
+
       {/* Minimal Top-Left Cinema Plate */}
-      <header className="pointer-events-none fixed left-6 top-5 z-10 flex flex-col gap-0.5">
+      <header className="pointer-events-none fixed left-6 top-[6.8vh] z-10 flex flex-col gap-0.5 transition-all duration-500">
         <span className="font-display text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-300/75">
           Day 1 · {caption.beatLabel}
         </span>
