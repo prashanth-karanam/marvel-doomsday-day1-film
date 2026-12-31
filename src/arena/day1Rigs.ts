@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { LipShape } from './lipSync';
+import { buildSculptedHair } from './hairBuilder';
 import { makeBeveledBox, type SharedGeometries } from './geometries';
 
 export interface FaceRig {
@@ -198,7 +199,7 @@ function buildNaturalEyePair(
   const eyeBallGeo = tracker.trackGeo(new THREE.SphereGeometry(0.095, 16, 12));
   const irisGeo = tracker.trackGeo(new THREE.CircleGeometry(0.046, 16));
   const pupilGeo = tracker.trackGeo(new THREE.CircleGeometry(0.024, 14));
-  const lidGeo = tracker.trackGeo(makeBeveledBox(0.22, 0.085, 0.09, 0.025, 0.01));
+  const lidGeo = tracker.trackGeo(makeBeveledBox(0.22, 0.075, 0.045, 0.02, 0.008));
   const recessGeo = tracker.trackGeo(makeBeveledBox(0.24, 0.16, 0.06, 0.03, 0.01));
 
   const buildOne = (side: -1 | 1) => {
@@ -216,8 +217,8 @@ function buildNaturalEyePair(
     const pupil = addMesh(eyePivot, pupilGeo, pupilMat, 0, 0, 0.075, 0, 0, 0, 1, 1, 1, false);
     pupil.castShadow = false;
 
-    const upperLid = addMesh(head, lidGeo, skinMat, x, yOffset + 0.072, zFront + 0.035, 0.1, 0, side * -0.05, 1, 0.72, 1, false);
-    const lowerLid = addMesh(head, lidGeo, skinMat, x, yOffset - 0.068, zFront + 0.03, -0.08, 0, side * 0.04, 0.96, 0.56, 0.85, false);
+    const upperLid = addMesh(head, lidGeo, skinMat, x, yOffset + 0.068, zFront + 0.02, 0.06, 0, side * -0.04, 1, 0.72, 1, false);
+    const lowerLid = addMesh(head, lidGeo, skinMat, x, yOffset - 0.064, zFront + 0.016, -0.05, 0, side * 0.03, 0.96, 0.56, 0.85, false);
 
     return { eyePivot, upperLid, lowerLid };
   };
@@ -425,14 +426,8 @@ export function buildVictorDay1Rig(geo: SharedGeometries): VictorDay1Rig {
   addMesh(head, earGeo, skinMat, -0.5, -0.02, -0.02);
   addMesh(head, earGeo, skinMat, 0.5, -0.02, -0.02);
 
-  // Disheveled dark hair (covers full crown & back of skull cleanly)
-  addMesh(head, geo.hairCap, hairMat, 0, 0.2, -0.06, -0.06, 0, 0, 0.96, 0.92, 1.01);
-  const backHairGeo = tracker.trackGeo(makeBeveledBox(0.98, 0.54, 0.26, 0.08, 0.03));
-  addMesh(head, backHairGeo, hairMat, 0, 0.06, -0.44);
-  const strandGeo = tracker.trackGeo(makeBeveledBox(0.24, 0.34, 0.14, 0.045, 0.015));
-  addMesh(head, strandGeo, hairMat, -0.22, 0.36, 0.34, 0.68, 0.16, 0.22);
-  addMesh(head, strandGeo, hairMat, 0.12, 0.38, 0.36, 0.72, -0.1, -0.26);
-  addMesh(head, strandGeo, hairMat, -0.36, 0.28, 0.22, 0.35, 0.28, 0.35);
+  // Sculpted beveled-box hair matched exactly to headCore (zero bald corner clipping!)
+  buildSculptedHair(head, tracker, 'victor', '#1b1817', 0.92, 1.0, 0.96);
 
   // Natural non-emissive recessed eyes & lids
   const eyes = buildNaturalEyePair(head, tracker, '#3b4e5e', skinMat, 0.06, 0.48);
@@ -670,10 +665,8 @@ export function buildBorisDay1Rig(geo: SharedGeometries): BorisDay1Rig {
   addMesh(head, earGeo, skinMat, -0.55, -0.02, -0.02);
   addMesh(head, earGeo, skinMat, 0.55, -0.02, -0.02);
 
-  // Receding graying hair covering crown & back cleanly
-  addMesh(head, geo.hairCap, grayHairMat, 0, 0.18, -0.1, -0.1, 0, 0, 1.03, 0.84, 1.01);
-  const bHairBack = tracker.trackGeo(makeBeveledBox(1.05, 0.48, 0.26, 0.08, 0.03));
-  addMesh(head, bHairBack, grayHairMat, 0, 0.02, -0.45);
+  // Sculpted receding graying smith hair matched cleanly to headCore
+  buildSculptedHair(head, tracker, 'boris', '#787773', 1.02, 0.98, 1.0);
 
   // Sculpted graying beard & mustache
   const beardGeo = tracker.trackGeo(makeBeveledBox(0.92, 0.56, 0.42, 0.14, 0.05));

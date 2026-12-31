@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { makeBeveledBox, type SharedGeometries } from './geometries';
 import { buildArticulatedMouth, type FaceRig } from './day1Rigs';
+import { buildSculptedHair, type HairStyleId } from './hairBuilder';
 
 export interface DramaCastRig {
   id: 'reed_828' | 'sue_828' | 'ben_828' | 'johnny_828' | 'franklin_828';
@@ -127,18 +128,24 @@ function buildDramaRig(geo: SharedGeometries, spec: CastSpec): DramaCastRig {
   add(head, tr.geo(makeBeveledBox(0.14, 0.24, 0.16, 0.04, 0.02)), skinMat, 0, -0.05, 0.5 * hScale, 0.16);
 
   if (!spec.rockySkin) {
-    add(head, geo.hairCap, hairMat, 0, 0.24, -0.15, -0.12, 0, 0, hScale * 1.0, 0.88, hScale * 0.96);
-    add(head, tr.geo(makeBeveledBox(1.0 * hScale, 0.56, 0.28, 0.08, 0.03)), hairMat, 0, 0.04, -0.44 * hScale);
-    if (spec.silverTemples) {
-      const silverMat = tr.mat({ color: '#c8cfd6', roughness: 0.72 });
-      const sGeo = tr.geo(makeBeveledBox(0.1, 0.28, 0.34, 0.03, 0.01));
-      add(head, sGeo, silverMat, -0.47, 0.1, -0.04);
-      add(head, sGeo, silverMat, 0.47, 0.1, -0.04);
-    }
-    if (spec.ponytail) {
-      const pGeo = tr.geo(makeBeveledBox(0.32, 0.72, 0.24, 0.08, 0.02));
-      add(head, pGeo, hairMat, 0, -0.18, -0.52, 0.22);
-    }
+    const hairStyle: HairStyleId =
+      spec.id === 'reed_828'
+        ? 'reed'
+        : spec.id === 'sue_828'
+          ? 'sue'
+          : spec.id === 'johnny_828'
+            ? 'johnny'
+            : 'franklin';
+    buildSculptedHair(
+      head,
+      tr,
+      hairStyle,
+      spec.hair,
+      hScale,
+      spec.child ? 1.08 : 1.0,
+      hScale,
+      spec.silverTemples ? '#c8cfd6' : undefined
+    );
   } else {
     // Ben Grimm heavy brow ridge
     add(head, tr.geo(makeBeveledBox(0.96, 0.24, 0.32, 0.06, 0.03)), skinMat, 0, 0.24, 0.44);
@@ -151,7 +158,7 @@ function buildDramaRig(geo: SharedGeometries, spec: CastSpec): DramaCastRig {
   const eyeG = tr.geo(new THREE.SphereGeometry(0.09, 14, 10));
   const irisG = tr.geo(new THREE.CircleGeometry(0.044, 14));
   const pupilG = tr.geo(new THREE.CircleGeometry(0.022, 12));
-  const lidG = tr.geo(makeBeveledBox(0.21, 0.08, 0.08, 0.02, 0.01));
+  const lidG = tr.geo(makeBeveledBox(0.21, 0.072, 0.042, 0.018, 0.008));
   const zF = 0.48 * hScale;
 
   const mkEye = (side: -1 | 1) => {
@@ -162,8 +169,8 @@ function buildDramaRig(geo: SharedGeometries, spec: CastSpec): DramaCastRig {
     add(pivot, eyeG, scleraM, 0, 0, 0, 0, 0, 0, 1, 0.92, 0.72);
     add(pivot, irisG, irisM, 0, 0, 0.068);
     add(pivot, pupilG, pupilM, 0, 0, 0.072);
-    const u = add(head, lidG, skinMat, x, 0.125, zF + 0.03, 0.1, 0, side * -0.05, 1, 0.72, 1);
-    const l = add(head, lidG, skinMat, x, -0.005, zF + 0.025, -0.08, 0, side * 0.04, 0.96, 0.56, 0.85);
+    const u = add(head, lidG, skinMat, x, 0.122, zF + 0.016, 0.06, 0, side * -0.04, 1, 0.72, 1);
+    const l = add(head, lidG, skinMat, x, -0.002, zF + 0.014, -0.05, 0, side * 0.03, 0.96, 0.56, 0.85);
     return { pivot, u, l };
   };
   const rE = mkEye(-1);
