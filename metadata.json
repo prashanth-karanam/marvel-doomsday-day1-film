@@ -1,0 +1,6 @@
+{
+  "name": "Marvel Doomsday R15 Arena",
+  "description": "Interactive 3D superpower showcase featuring 14 bit-by-bit carved Marvel R15 heroes across Doomsday, Ant-Man, Fantastic Four, and X-Men with custom shaders, particle systems, and smooth transitions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
