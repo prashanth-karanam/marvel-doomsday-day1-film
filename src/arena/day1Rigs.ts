@@ -369,10 +369,10 @@ export function buildVictorDay1Rig(geo: SharedGeometries): VictorDay1Rig {
   addMesh(head, geo.hairCap, hairMat, 0, 0.2, -0.06, -0.06, 0, 0, 0.96, 0.92, 1.01);
   const backHairGeo = tracker.trackGeo(makeBeveledBox(0.98, 0.54, 0.26, 0.08, 0.03));
   addMesh(head, backHairGeo, hairMat, 0, 0.06, -0.44);
-  const strandGeo = tracker.trackGeo(makeBeveledBox(0.2, 0.44, 0.14, 0.04, 0.015));
-  addMesh(head, strandGeo, hairMat, -0.22, 0.44, 0.4, 0.48, 0.16, 0.22);
-  addMesh(head, strandGeo, hairMat, 0.12, 0.46, 0.42, 0.52, -0.1, -0.26);
-  addMesh(head, strandGeo, hairMat, -0.38, 0.32, 0.26, 0.22, 0.28, 0.35);
+  const strandGeo = tracker.trackGeo(makeBeveledBox(0.24, 0.34, 0.14, 0.045, 0.015));
+  addMesh(head, strandGeo, hairMat, -0.22, 0.36, 0.34, 0.68, 0.16, 0.22);
+  addMesh(head, strandGeo, hairMat, 0.12, 0.38, 0.36, 0.72, -0.1, -0.26);
+  addMesh(head, strandGeo, hairMat, -0.36, 0.28, 0.22, 0.35, 0.28, 0.35);
 
   // Natural non-emissive recessed eyes & lids
   const eyes = buildNaturalEyePair(head, tracker, '#3b4e5e', skinMat, 0.06, 0.48);

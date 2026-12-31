@@ -147,107 +147,142 @@ interface ShotDef {
   drift: number;
 }
 
+/**
+ * Motivated S.S. Rajamouli × K.K. Senthil Kumar shot grammar (see scripts/RAJAMOULI_GRAMMAR.md):
+ * Grand Scale -> Whole-Room Master -> Face/Eyeline -> Tactile Macro Insert -> Elemental Snow POV ->
+ * Low-Angle Threshold -> Sky Seam Vista -> Front-Profile Exhale -> Whole-Room Return -> Radio Macro -> Final Face+Hand Lock.
+ */
 const SHOTS: ShotDef[] = [
-  // Shot 1: Low-angle cold pre-dawn crane establishing glowing amber workshop perched on cliff ridge
+  // 1. GRAND SCALE ESTABLISHING: Low creeping crane from snowy ridge toward the single glowing amber workshop
   {
     t0: 0.0,
-    t1: 5.5,
-    pos: [[9.6, 5.1, -20.5], [7.2, 4.1, -17.5], [5.8, 3.6, -15.2]],
-    target: [[0.0, 1.35, -3.5], [0.2, 1.45, -3.8]],
-    fov0: 44,
+    t1: 4.5,
+    pos: [[10.2, 5.2, -21.2], [7.4, 4.1, -17.6], [5.8, 3.6, -15.0]],
+    target: [[0.0, 1.35, -3.5], [0.15, 1.48, -3.9]],
+    fov0: 45,
     fov1: 42,
     drift: 0.0,
   },
-  // Shot 2: Theatrical wide workshop glide framing hearth embers, iron mask rack, Boris & Victor
+  // 2. WHOLE-ROOM MASTER INTERIOR: Hearth, kindling, iron mask rack, vaulted beams, Boris & Victor
   {
-    t0: 5.5,
-    t1: 11.4,
-    pos: [[-0.9, 1.98, 4.45], [-0.1, 1.92, 3.35], [0.55, 1.84, 1.85]],
-    target: [[-0.65, 1.25, -2.5], [0.95, 1.32, -3.2], [2.1, 1.32, -3.35]],
-    fov0: 46,
+    t0: 4.5,
+    t1: 8.6,
+    pos: [[-2.6, 2.25, 4.45], [-1.35, 2.15, 4.2], [-0.45, 2.08, 3.9]],
+    target: [[-0.45, 1.28, -2.55], [0.45, 1.32, -3.15], [1.1, 1.35, -3.4]],
+    fov0: 52,
+    fov1: 48,
+    drift: 0.006,
+  },
+  // 3. VICTOR'S FACE & CHALK (front-3/4 FROM the window side, eye-level y=1.82!)
+  {
+    t0: 8.6,
+    t1: 12.6,
+    pos: [[2.0, 1.94, -3.82], [2.2, 1.92, -3.68]],
+    target: [[3.35, 1.82, -2.85], [3.35, 1.8, -2.88]],
+    fov0: 42,
     fov1: 40,
-    drift: 0.012,
-  },
-  // Shot 3: Intimate two-shot toward arched frosted chalk-equation window
-  {
-    t0: 11.4,
-    t1: 20.5,
-    pos: [[0.65, 1.72, 0.35], [1.15, 1.66, -0.45], [1.65, 1.64, -1.15]],
-    target: [[2.55, 1.42, -4.15], [3.05, 1.52, -4.65]],
-    fov0: 38,
-    fov1: 35,
-    drift: 0.016,
-  },
-  // Shot 4: Telephoto over-shoulder push as snow stalls and begins rising upward
-  {
-    t0: 20.5,
-    t1: 25.0,
-    pos: [[2.05, 1.64, -1.35], [2.35, 1.6, -1.85]],
-    target: [[3.35, 1.58, -5.2], [3.35, 1.72, -6.2]],
-    fov0: 34,
-    fov1: 32,
     drift: 0.01,
   },
-  // Shot 5: Crisp side-front 3/4 framing of brass pocket watch, astrolabe & linen-wrapped face
+  // 4. TACTILE MACRO INSERT — Unpolished Raw-Iron Mask on Rack (zero green glow!)
   {
-    t0: 25.0,
-    t1: 30.2,
-    pos: [[4.95, 1.68, -1.65], [4.75, 1.62, -1.95]],
-    target: [[3.05, 1.28, -3.15], [3.15, 1.3, -3.0]],
-    fov0: 40,
-    fov1: 37,
-    drift: 0.014,
+    t0: 12.6,
+    t1: 15.8,
+    pos: [[-1.65, 1.56, -2.35], [-1.85, 1.54, -2.7]],
+    target: [[-2.45, 1.48, -3.88], [-2.45, 1.5, -3.88]],
+    fov0: 34,
+    fov1: 31,
+    drift: 0.006,
   },
-  // Shot 6: Low tracking dolly following Victor across open floor straight OUT the double balcony doors
+  // 5. VICTOR'S EYELINE ("was there wind?") — clean side-front profile at true eye level y=1.82
   {
-    t0: 30.2,
-    t1: 40.0,
-    pos: [[2.05, 1.62, 0.85], [1.15, 1.76, -0.35], [0.45, 1.78, -2.55]],
-    target: [[1.6, 1.35, -3.2], [0.0, 1.45, -5.2], [0.0, 1.48, -7.2]],
+    t0: 15.8,
+    t1: 19.4,
+    pos: [[4.95, 1.92, -3.45], [4.75, 1.9, -3.55]],
+    target: [[3.32, 1.82, -2.86], [3.32, 1.8, -2.88]],
     fov0: 42,
-    fov1: 44,
-    drift: 0.015,
+    fov1: 40,
+    drift: 0.01,
   },
-  // Shot 7: Grand locked balcony reveal — bell tower, Castle Doom spires, black hairline sky seam & inverted city
+  // 6. ELEMENTAL VISUAL POV ("Look at the snow.") — CAMERA GOES OUTSIDE showing actual snowflakes stalling & rising!
   {
-    t0: 40.0,
-    t1: 46.5,
-    pos: [[1.65, 1.75, -6.45], [1.45, 1.82, -6.58]],
+    t0: 19.4,
+    t1: 24.4,
+    pos: [[3.8, 2.35, -6.2], [2.4, 2.55, -8.2], [1.6, 2.95, -9.8]],
+    target: [[0.5, 2.1, -18.5], [-0.4, 2.8, -22.0], [-0.6, 3.8, -24.0]],
+    fov0: 46,
+    fov1: 48,
+    drift: 0.0,
+  },
+  // 7. TACTILE MACRO INSERT — Open Brass Pocket Watch & Star-Charts ("Seventeen minutes early.")
+  {
+    t0: 24.4,
+    t1: 29.0,
+    pos: [[2.15, 1.38, -2.78], [2.28, 1.3, -2.95]],
+    target: [[2.72, 0.96, -3.52], [2.66, 0.96, -3.48]],
+    fov0: 34,
+    fov1: 30,
+    drift: 0.008,
+  },
+  // 8. LOW-ANGLE THRESHOLD TRACKING — Victor striding across the whole floor & unlatching double balcony doors
+  {
+    t0: 29.0,
+    t1: 39.8,
+    pos: [[-2.15, 1.32, 1.15], [-1.35, 1.48, -0.85], [-0.55, 1.56, -2.95]],
+    target: [[1.65, 1.35, -2.5], [0.2, 1.42, -4.6], [0.0, 1.48, -7.2]],
+    fov0: 46,
+    fov1: 44,
+    drift: 0.008,
+  },
+  // 9. GRAND BALCONY VISTA — Verdigris bell tower, Castle Doom spires, razor black sky seam & inverted ghost city
+  {
+    t0: 39.8,
+    t1: 45.6,
+    pos: [[1.65, 1.78, -6.45], [1.45, 1.84, -6.58]],
     target: [[-0.35, 4.9, -24.0], [-0.35, 5.85, -24.0]],
     fov0: 48,
     fov1: 54,
-    drift: 0.004,
+    drift: 0.0,
   },
-  // Shot 8: Quiet close-profile of Victor on balcony exhaling upward vapor before turning inside
+  // 10. FRONT-PROFILE FACE REACTION — Victor facing the sky, white vapor rising upward, bridal silk on wrist
   {
-    t0: 46.5,
-    t1: 50.2,
-    pos: [[1.65, 1.66, -6.78], [1.55, 1.68, -6.65]],
-    target: [[0.0, 1.48, -7.15], [0.0, 1.45, -6.95]],
-    fov0: 36,
-    fov1: 35,
-    drift: 0.01,
-  },
-  // Shot 9: REVERSE LEAD-IN DOLLY inside the warm workshop watching Victor walk BACK IN through the open doors
-  //         and curve cleanly around the front of the workbench & stool!
-  {
-    t0: 50.2,
-    t1: 56.8,
-    pos: [[1.15, 1.66, 0.95], [1.65, 1.62, 0.35], [2.15, 1.56, -0.75]],
-    target: [[0.0, 1.42, -5.2], [1.35, 1.32, -2.65], [3.65, 1.24, -3.25]],
-    fov0: 42,
-    fov1: 44,
-    drift: 0.015,
-  },
-  // Shot 10: Slow creeping golden-ratio push on Victor's linen-wrapped face, trembling hand & glowing copper radio dial
-  {
-    t0: 56.8,
-    t1: 68.0,
-    pos: [[2.45, 1.56, -1.65], [2.18, 1.54, -1.92], [2.05, 1.52, -2.02]],
-    target: [[4.05, 1.28, -3.62], [4.08, 1.32, -3.72], [4.08, 1.3, -3.76]],
+    t0: 45.6,
+    t1: 50.0,
+    pos: [[1.68, 1.94, -8.62], [1.5, 1.92, -8.42]],
+    target: [[0.0, 1.8, -7.15], [0.0, 1.76, -7.1]],
     fov0: 46,
     fov1: 43,
-    drift: 0.012,
+    drift: 0.008,
+  },
+  // 11. WHOLE-ROOM MASTER RETURN — Showing the ENTIRE amber workshop as Victor walks straight back in
+  //     through the open double doors and curves around the front of the workbench & stool!
+  {
+    t0: 50.0,
+    t1: 56.8,
+    pos: [[-3.15, 2.38, 4.15], [-2.25, 2.26, 3.85], [-1.35, 2.1, 3.25]],
+    target: [[0.15, 1.28, -3.95], [1.15, 1.28, -2.55], [2.45, 1.24, -2.75]],
+    fov0: 54,
+    fov1: 50,
+    drift: 0.006,
+  },
+  // 12. TACTILE MACRO INSERT — Humming Copper Shortwave Radio waking after 4 years of silence
+  {
+    t0: 56.8,
+    t1: 60.2,
+    pos: [[3.05, 1.28, -2.85], [3.3, 1.24, -3.12]],
+    target: [[4.02, 1.06, -3.94], [4.02, 1.06, -3.96]],
+    fov0: 34,
+    fov1: 31,
+    drift: 0.006,
+  },
+  // 13. FINAL RAJAMOULI LOCK — Victor's full linen-wrapped face, exposed eye & trembling hand hovering over dial
+  {
+    t0: 60.2,
+    t1: 68.0,
+    pos: [[2.22, 1.54, -1.95], [2.1, 1.52, -2.02]],
+    target: [[4.08, 1.32, -3.72], [4.08, 1.3, -3.76]],
+    fov0: 48,
+    fov1: 45,
+    drift: 0.009,
   },
 ];
 
