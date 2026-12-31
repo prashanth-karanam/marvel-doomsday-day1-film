@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { LipShape } from './lipSync';
 import { makeBeveledBox, type SharedGeometries } from './geometries';
 
 export interface FaceRig {
@@ -11,6 +12,10 @@ export interface FaceRig {
   exposedBrow: THREE.Group;
   otherBrow?: THREE.Group;
   linenBrowOverlay?: THREE.Group;
+  jawPivot: THREE.Group;
+  upperLip: THREE.Mesh;
+  lowerLip: THREE.Mesh;
+  mouthCavity: THREE.Mesh;
   mouthAnchor: THREE.Object3D;
 }
 
@@ -231,6 +236,61 @@ function buildNaturalEyePair(
 }
 
 /**
+ * Articulated jaw, upper/lower lips & dark inner mouth cavity for real speech animation.
+ */
+export function buildArticulatedMouth(
+  head: THREE.Object3D,
+  tracker: ReturnType<typeof makeTracker>,
+  lipColor: string,
+  yOffset = -0.27,
+  zFront = 0.495,
+  width = 0.27
+) {
+  const lipMat = tracker.mat({ color: lipColor, roughness: 0.72, metalness: 0.0 });
+  const cavityMat = tracker.mat({ color: '#1b0d0b', roughness: 0.96, metalness: 0.0 });
+
+  const cavityGeo = tracker.trackGeo(makeBeveledBox(width * 0.88, 0.085, 0.04, 0.015, 0.008));
+  const mouthCavity = addMesh(head, cavityGeo, cavityMat, 0, yOffset, zFront - 0.018, 0, 0, 0, 1, 0.15, 1, false);
+
+  const upperLipGeo = tracker.trackGeo(makeBeveledBox(width, 0.032, 0.055, 0.012, 0.008));
+  const upperLip = addMesh(head, upperLipGeo, lipMat, 0, yOffset + 0.016, zFront, 0, 0, 0, 1, 1, 1, false);
+  upperLip.userData.baseZ = zFront;
+
+  const jawPivot = new THREE.Group();
+  jawPivot.position.set(0, yOffset + 0.04, zFront - 0.08);
+  head.add(jawPivot);
+
+  const lowerLipGeo = tracker.trackGeo(makeBeveledBox(width * 0.94, 0.034, 0.058, 0.012, 0.008));
+  const lowerLip = addMesh(jawPivot, lowerLipGeo, lipMat, 0, -0.056, 0.08, 0, 0, 0, 1, 1, 1, false);
+  lowerLip.userData.baseZ = 0.08;
+
+  return { jawPivot, upperLip, lowerLip, mouthCavity };
+}
+
+/**
+ * Applies deterministic syllable/phoneme lip shape to any FaceRig.
+ */
+export function applyFaceLipSync(face: FaceRig, lip: LipShape): void {
+  const open = THREE.MathUtils.clamp(lip.jawOpen, 0, 1);
+  const spread = THREE.MathUtils.clamp(lip.lipSpread, -1, 1);
+  const round = THREE.MathUtils.clamp(lip.lipRound, 0, 1);
+  const press = THREE.MathUtils.clamp(lip.lipPress, 0, 1);
+
+  face.jawPivot.rotation.x = open * 0.28;
+  face.lowerLip.position.y = -0.056 - open * 0.034 + press * 0.012;
+  face.upperLip.scale.x = 1 + spread * 0.18 - round * 0.2;
+  face.lowerLip.scale.x = 1 + spread * 0.16 - round * 0.22;
+  face.upperLip.scale.y = 1 + press * 0.28;
+  face.lowerLip.scale.y = 1 + press * 0.28;
+  const ubz = (face.upperLip.userData.baseZ as number | undefined) ?? 0.495;
+  const lbz = (face.lowerLip.userData.baseZ as number | undefined) ?? 0.08;
+  face.upperLip.position.z = ubz + round * 0.022;
+  face.lowerLip.position.z = lbz + round * 0.022;
+  face.mouthCavity.scale.y = Math.max(0.08, open * 1.15 - press * 0.1);
+  face.mouthCavity.visible = open > 0.06;
+}
+
+/**
  * Articulated coat skirt flaps so stepping/turning stays grounded with zero leg clipping.
  */
 function buildCoatFlaps(
@@ -384,10 +444,8 @@ export function buildVictorDay1Rig(geo: SharedGeometries): VictorDay1Rig {
   const browGeo = tracker.trackGeo(makeBeveledBox(0.26, 0.06, 0.08, 0.02, 0.01));
   addMesh(exposedBrow, browGeo, browMat, 0, 0, 0, 0, 0, -0.06);
 
-  // Subtle unsmiling mouth line
-  const mouthGeo = tracker.trackGeo(makeBeveledBox(0.28, 0.036, 0.05, 0.01, 0.008));
-  const mouthMat = tracker.mat({ color: '#8f6257', roughness: 0.78, metalness: 0.0 });
-  addMesh(head, mouthGeo, mouthMat, 0, -0.28, 0.49);
+  // Articulated jaw + upper/lower lips + inner mouth cavity for real speech lip-sync
+  const mouth = buildArticulatedMouth(head, tracker, '#8f6257', -0.27, 0.495, 0.28);
 
   // Multi-strip white linen half-face bandage wrap (snug contour on left cheek/jaw/brow/temple, +X side)
   const linenStripGeo = tracker.trackGeo(makeBeveledBox(0.52, 0.22, 0.58, 0.04, 0.018));
@@ -421,6 +479,7 @@ export function buildVictorDay1Rig(geo: SharedGeometries): VictorDay1Rig {
     ...eyes,
     exposedBrow,
     linenBrowOverlay,
+    ...mouth,
     mouthAnchor,
   };
 
@@ -637,6 +696,9 @@ export function buildBorisDay1Rig(geo: SharedGeometries): BorisDay1Rig {
   addMesh(otherBrow, browGeo, grayHairMat, 0, 0, 0, 0, 0, 0.05);
   head.add(otherBrow);
 
+  // Articulated mouth hidden subtly behind graying beard & mustache
+  const borisMouth = buildArticulatedMouth(head, tracker, '#7b5247', -0.26, 0.54, 0.26);
+
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.26, 0.62);
   head.add(mouthAnchor);
@@ -645,6 +707,7 @@ export function buildBorisDay1Rig(geo: SharedGeometries): BorisDay1Rig {
     ...eyes,
     exposedBrow,
     otherBrow,
+    ...borisMouth,
     mouthAnchor,
   };
 
