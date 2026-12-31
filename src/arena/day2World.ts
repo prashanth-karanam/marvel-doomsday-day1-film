@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Day2Textures } from './day2Textures';
+import { createSeededRng } from './day2Textures';
 
 export const DAY2_FOG_COLOR = '#c2dbf0';
 export const DAY2_FOG_DENSITY = 0.0068;
@@ -534,70 +535,664 @@ export function createDay2World(maxAniso: number, tex: Day2Textures): Day2World 
   skyline.name = 'earth828_skyline';
   group.add(skyline);
 
-  // Broad bright city terrace apron beneath towers so vista reads grounded
-  const cityBase = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(240, 140)), limestoneMat);
+  const safeAniso = Math.min(Math.max(maxAniso || 4, 1), 8);
+  const rCity = createSeededRng(82844);
+
+  // Build varied deterministic mid-century retro-futurist facade textures (crisp multi-story density, zero neon green!)
+  const makeFacadeTex = (
+    variant: 'skyblue' | 'creamRibbon' | 'aquaCurtain' | 'warmDeco',
+    repeatX = 1,
+    repeatY = 1
+  ): THREE.CanvasTexture => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d')!;
+    const rng = createSeededRng(variant === 'skyblue' ? 11 : variant === 'creamRibbon' ? 23 : variant === 'aquaCurtain' ? 37 : 53);
+
+    if (variant === 'skyblue') {
+      const grad = ctx.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0, '#85b8de');
+      grad.addColorStop(0.55, '#629cc8');
+      grad.addColorStop(1, '#4c82ad');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+      // Soft reflected sunlit cloud bands
+      for (let i = 0; i < 8; i++) {
+        const y = rng() * 480;
+        ctx.fillStyle = `rgba(232, 246, 255, ${(0.07 + rng() * 0.11).toFixed(3)})`;
+        ctx.fillRect(0, y, 512, 12 + rng() * 24);
+      }
+      // Fine architectural spandrels & silver aluminum mullions
+      for (let y = 0; y < 512; y += 16) {
+        ctx.fillStyle = y % 64 === 0 ? '#dde5ec' : '#96b9d1';
+        ctx.fillRect(0, y, 512, y % 64 === 0 ? 4 : 2);
+        for (let x = 0; x < 512; x += 16) {
+          if (rng() > 0.72) {
+            ctx.fillStyle = rng() > 0.4 ? 'rgba(255, 244, 214, 0.32)' : 'rgba(44, 78, 110, 0.28)';
+            ctx.fillRect(x + 2, y + 3, 12, 11);
+          }
+        }
+      }
+      ctx.fillStyle = '#c8d6e2';
+      for (let x = 0; x < 512; x += 16) {
+        ctx.fillRect(x, 0, x % 64 === 0 ? 3 : 1.5, 512);
+      }
+    } else if (variant === 'creamRibbon') {
+      ctx.fillStyle = '#e7e0d2';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let y = 6; y < 512; y += 20) {
+        ctx.fillStyle = '#487394';
+        ctx.fillRect(6, y, 500, 9);
+        ctx.fillStyle = 'rgba(176, 216, 242, 0.42)';
+        ctx.fillRect(6, y, 500, 4);
+        for (let x = 8; x < 504; x += 18) {
+          if (rng() > 0.66) {
+            ctx.fillStyle = 'rgba(255, 236, 192, 0.4)';
+            ctx.fillRect(x, y + 1, 14, 7);
+          }
+          ctx.fillStyle = '#dcd4c5';
+          ctx.fillRect(x + 15, y - 1, 2.5, 11);
+        }
+        ctx.fillStyle = '#f2ede2';
+        ctx.fillRect(0, y + 9, 512, 2);
+      }
+      ctx.fillStyle = '#cfc6b3';
+      ctx.fillRect(0, 0, 10, 512);
+      ctx.fillRect(502, 0, 10, 512);
+    } else if (variant === 'aquaCurtain') {
+      const grad = ctx.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0, '#72afc7');
+      grad.addColorStop(1, '#4b809b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+      // Fine champagne spandrel bands + delicate mullion grid
+      for (let y = 0; y < 512; y += 18) {
+        ctx.fillStyle = y % 72 === 0 ? '#e3d7c0' : '#a8c7d4';
+        ctx.fillRect(0, y, 512, y % 72 === 0 ? 4 : 2);
+        for (let x = 0; x < 512; x += 16) {
+          if (rng() > 0.68) {
+            ctx.fillStyle = rng() > 0.5 ? 'rgba(255, 238, 200, 0.34)' : 'rgba(36, 70, 90, 0.28)';
+            ctx.fillRect(x + 2, y + 3, 12, 12);
+          }
+        }
+      }
+      ctx.fillStyle = '#c8d6dc';
+      for (let x = 0; x < 512; x += 16) {
+        ctx.fillRect(x, 0, x % 64 === 0 ? 2.5 : 1.5, 512);
+      }
+    } else {
+      ctx.fillStyle = '#d9cbb6';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let x = 10; x < 502; x += 22) {
+        ctx.fillStyle = '#486278';
+        ctx.fillRect(x, 0, 9, 512);
+        for (let y = 6; y < 512; y += 18) {
+          ctx.fillStyle = rng() > 0.55 ? 'rgba(255, 224, 174, 0.44)' : 'rgba(138, 178, 206, 0.3)';
+          ctx.fillRect(x + 1, y, 7, 10);
+          ctx.fillStyle = '#c7b8a0';
+          ctx.fillRect(x - 1, y + 11, 11, 3);
+        }
+      }
+      ctx.fillStyle = '#ede4d4';
+      for (let x = 4; x < 512; x += 22) {
+        ctx.fillRect(x, 0, 4, 512);
+      }
+    }
+
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeatX, repeatY);
+    t.anisotropy = safeAniso;
+    disposables.push(t);
+    return t;
+  };
+
+  // Satin roughness avoids harsh plastic specular stripes on curved towers
+  const skyGlassMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: makeFacadeTex('skyblue', 1, 1),
+    roughness: 0.44,
+    metalness: 0.16,
+  }));
+  const skyGlassCylMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: makeFacadeTex('skyblue', 2.2, 1.0),
+    roughness: 0.46,
+    metalness: 0.14,
+  }));
+  const creamRibbonMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: makeFacadeTex('creamRibbon', 1, 1),
+    roughness: 0.62,
+    metalness: 0.08,
+  }));
+  const aquaCurtainMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: makeFacadeTex('aquaCurtain', 1, 1),
+    roughness: 0.45,
+    metalness: 0.16,
+  }));
+  const aquaCurtainCylMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: makeFacadeTex('aquaCurtain', 2.0, 1.0),
+    roughness: 0.48,
+    metalness: 0.14,
+  }));
+  const warmDecoMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: makeFacadeTex('warmDeco', 1, 1),
+    roughness: 0.64,
+    metalness: 0.06,
+  }));
+  const crownGlassMat = trackMat(new THREE.MeshPhysicalMaterial({
+    color: 0x8cc6e8,
+    roughness: 0.24,
+    metalness: 0.22,
+    transparent: true,
+    opacity: 0.84,
+  }));
+  const warmCrownBandMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffe9c2,
+    emissive: 0xffd088,
+    emissiveIntensity: 0.42,
+    roughness: 0.36,
+  }));
+  const rooftopGreenMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0x5c8064,
+    roughness: 0.9,
+    metalness: 0.0,
+  }));
+  const rooftopGreenLightMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0x73966e,
+    roughness: 0.88,
+    metalness: 0.0,
+  }));
+  const trimStoneBrightMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xe6e0d2,
+    roughness: 0.68,
+    metalness: 0.04,
+  }));
+  const hazeSilhouetteNearMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xa4c0d8,
+    roughness: 0.84,
+    metalness: 0.02,
+  }));
+  const hazeSilhouetteFarMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xb7cde2,
+    roughness: 0.88,
+    metalness: 0.01,
+  }));
+  const skybridgeGlassMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0x8fc6e4,
+    roughness: 0.32,
+    metalness: 0.24,
+    transparent: true,
+    opacity: 0.82,
+  }));
+  const accentBlueMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0x3b78ab,
+    roughness: 0.36,
+    metalness: 0.22,
+  }));
+
+  // Broad sunlit city avenue terrace beneath towers + faint mid-century park plaza strip
+  const cityBase = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(260, 160)), limestoneMat);
   cityBase.rotation.x = -Math.PI * 0.5;
-  cityBase.position.set(0, -18.5, -58);
+  cityBase.position.set(0, -18.5, -62);
   skyline.add(cityBase);
 
-  const towerSpecs: [number, number, number, number, number][] = [
-    [-42, -48, 12, 34, 10],
-    [-26, -34, 9.5, 26, 8.5],
-    [-12, -44, 11, 38, 9.5],
-    [4, -36, 10, 29, 8.5],
-    [19, -46, 12.5, 42, 11],
-    [35, -38, 10.5, 28, 9],
-    [50, -52, 13, 35, 11],
-    [-33, -64, 14, 48, 12],
-    [8, -68, 15, 52, 12],
-    [28, -62, 13, 44, 10],
-  ];
-  for (const [tx, tz, tw, th, td] of towerSpecs) {
+  const plazaStrip = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(180, 14)), rooftopGreenMat);
+  plazaStrip.rotation.x = -Math.PI * 0.5;
+  plazaStrip.position.set(0, -18.42, -24.5);
+  skyline.add(plazaStrip);
+
+  const avenueBand = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(190, 6.2)), trackMat(new THREE.MeshStandardMaterial({
+    color: 0x8d97a3,
+    roughness: 0.85,
+  })));
+  avenueBand.rotation.x = -Math.PI * 0.5;
+  avenueBand.position.set(0, -18.4, -32.2);
+  skyline.add(avenueBand);
+
+  // Helper: scatter tiny sculpted rooftop/plaza greenery trees
+  const addRooftopTrees = (parent: THREE.Object3D, y: number, w: number, d: number, count: number) => {
+    for (let i = 0; i < count; i++) {
+      const tx = (rCity() - 0.5) * w * 0.72;
+      const tz = (rCity() - 0.5) * d * 0.72;
+      const r = 0.42 + rCity() * 0.38;
+      const tree = new THREE.Mesh(
+        trackGeo(new THREE.SphereGeometry(r, 8, 6)),
+        i % 2 === 0 ? rooftopGreenMat : rooftopGreenLightMat
+      );
+      tree.position.set(tx, y + r * 0.68, tz);
+      tree.scale.set(1.0, 0.78, 1.0);
+      parent.add(tree);
+    }
+  };
+
+  // Archetype 1: Stepped Art-Deco Setback Spire Tower
+  const buildArtDecoSpireTower = (
+    x: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    mainMat: THREE.Material,
+    rotY = 0,
+    withGarden = true
+  ) => {
     const tg = new THREE.Group();
-    tg.position.set(tx, -18.5, tz);
-    const body = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(tw, th, td)), cityMat);
-    body.position.y = th * 0.5;
-    tg.add(body);
-    // Mid-century setback crown + slender spire
-    const crown = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(tw * 0.64, th * 0.16, td * 0.64)), limestoneMat);
-    crown.position.y = th + th * 0.08;
-    tg.add(crown);
-    const fin = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.18, 0.42, 6.2, 8)), aluminumMat);
-    fin.position.y = th + th * 0.16 + 3.0;
-    tg.add(fin);
+    tg.position.set(x, -18.5, z);
+    tg.rotation.y = rotY;
+
+    const podH = Math.max(4.0, h * 0.17);
+    const pod = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w * 1.24, podH, d * 1.22)), trimStoneBrightMat);
+    pod.position.y = podH * 0.5;
+    tg.add(pod);
+    const podTrim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w * 1.3, 0.45, d * 1.28)), accentBlueMat);
+    podTrim.position.y = podH;
+    tg.add(podTrim);
+
+    const shaftH = h * 0.56;
+    const shaftY = podH + shaftH * 0.5;
+    const shaft = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w, shaftH, d)), mainMat);
+    shaft.position.y = shaftY;
+    tg.add(shaft);
+
+    const finCount = 3;
+    for (let i = 0; i < finCount; i++) {
+      const fx = -w * 0.34 + (i / (finCount - 1)) * w * 0.68;
+      const fin = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.32, shaftH * 1.02, d + 0.46)), trimStoneBrightMat);
+      fin.position.set(fx, shaftY, 0);
+      tg.add(fin);
+    }
+    for (const sx of [-w * 0.5, w * 0.5]) {
+      for (const sz of [-d * 0.5, d * 0.5]) {
+        const pier = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.75, shaftH + 1.0, 0.75)), trimStoneBrightMat);
+        pier.position.set(sx, podH + (shaftH + 1.0) * 0.5, sz);
+        tg.add(pier);
+      }
+    }
+
+    const s1W = w * 0.74;
+    const s1D = d * 0.74;
+    const s1H = h * 0.16;
+    const s1Y = podH + shaftH;
+    const s1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(s1W, s1H, s1D)), mainMat);
+    s1.position.y = s1Y + s1H * 0.5;
+    tg.add(s1);
+    const s1Rim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(s1W + 0.42, 0.42, s1D + 0.42)), trimStoneBrightMat);
+    s1Rim.position.y = s1Y + s1H;
+    tg.add(s1Rim);
+
+    if (withGarden) {
+      addRooftopTrees(tg, podH + 0.22, w * 1.12, d * 1.08, 3);
+      addRooftopTrees(tg, s1Y + 0.05, w * 0.9, d * 0.9, 3);
+    }
+
+    const s2W = w * 0.46;
+    const s2D = d * 0.46;
+    const s2H = h * 0.12;
+    const s2Y = s1Y + s1H;
+    const s2 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(s2W, s2H, s2D)), trimStoneBrightMat);
+    s2.position.y = s2Y + s2H * 0.5;
+    tg.add(s2);
+    const band = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(s2W + 0.28, 0.36, s2D + 0.28)), warmCrownBandMat);
+    band.position.y = s2Y + s2H * 0.72;
+    tg.add(band);
+
+    const pinH = h * 0.11 + 2.4;
+    const pin = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.32, s2W * 0.44, pinH, 8)),
+      aluminumMat
+    );
+    pin.position.y = s2Y + s2H + pinH * 0.5;
+    tg.add(pin);
+    const ring = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(s2W * 0.26, 0.14, 6, 16)), brassMat);
+    ring.rotation.x = Math.PI * 0.5;
+    ring.position.y = s2Y + s2H + pinH * 0.38;
+    tg.add(ring);
+    const antenna = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.06, 0.15, 4.2, 8)), aluminumMat);
+    antenna.position.y = s2Y + s2H + pinH + 2.0;
+    tg.add(antenna);
+
     skyline.add(tg);
+  };
+
+  // Archetype 2: Rounded Googie / Cylindrical Curtain-Wall Tower + Tomorrowland Saucer Dome!
+  const buildGoogieDomeTower = (
+    x: number,
+    z: number,
+    radius: number,
+    h: number,
+    mainMat: THREE.Material,
+    domeScale = 1.0
+  ) => {
+    const tg = new THREE.Group();
+    tg.position.set(x, -18.5, z);
+
+    const pod = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(radius * 1.24, radius * 1.4, 3.8, 22)), trimStoneBrightMat);
+    pod.position.y = 1.9;
+    tg.add(pod);
+
+    const shaft = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(radius * 0.9, radius, h, 28)), mainMat);
+    shaft.position.y = 3.8 + h * 0.5;
+    tg.add(shaft);
+
+    const ringSteps = Math.max(4, Math.floor(h / 4.2));
+    for (let i = 1; i <= ringSteps; i++) {
+      const f = i / (ringSteps + 1);
+      const ry = 3.8 + h * f;
+      const rRad = THREE.MathUtils.lerp(radius, radius * 0.9, f) + 0.42;
+      const disc = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(rRad, rRad - 0.12, 0.34, 28)), trimStoneBrightMat);
+      disc.position.y = ry;
+      tg.add(disc);
+    }
+
+    const topY = 3.8 + h;
+    const saucerR = radius * 1.45 * domeScale;
+    const saucerProfile = [
+      new THREE.Vector2(radius * 0.52, -1.3),
+      new THREE.Vector2(saucerR * 0.88, -0.45),
+      new THREE.Vector2(saucerR, 0.0),
+      new THREE.Vector2(saucerR * 0.96, 0.55),
+      new THREE.Vector2(saucerR * 0.72, 0.92),
+      new THREE.Vector2(0.1, 0.92),
+    ];
+    const saucer = new THREE.Mesh(trackGeo(new THREE.LatheGeometry(saucerProfile, 28)), trimStoneBrightMat);
+    saucer.position.y = topY + 0.7;
+    tg.add(saucer);
+
+    const saucerBand = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(saucerR * 0.98, 0.18, 8, 28)), accentBlueMat);
+    saucerBand.rotation.x = Math.PI * 0.5;
+    saucerBand.position.y = topY + 0.92;
+    tg.add(saucerBand);
+
+    const dome = new THREE.Mesh(
+      trackGeo(new THREE.SphereGeometry(saucerR * 0.68, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5)),
+      crownGlassMat
+    );
+    dome.position.y = topY + 1.42;
+    tg.add(dome);
+
+    const needle = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.06, 0.18, 5.2, 8)), aluminumMat);
+    needle.position.y = topY + 1.42 + saucerR * 0.68 + 2.4;
+    tg.add(needle);
+
+    const orb = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.32, 10, 8)), brassMat);
+    orb.position.y = topY + 1.42 + saucerR * 0.68 + 0.85;
+    tg.add(orb);
+
+    skyline.add(tg);
+  };
+
+  // Archetype 3: Twin Buttressed Retro-Futurist Arch Tower with Sky-Garden Pergola
+  const buildArchButtressTower = (
+    x: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    mainMat: THREE.Material,
+    rotY = 0
+  ) => {
+    const tg = new THREE.Group();
+    tg.position.set(x, -18.5, z);
+    tg.rotation.y = rotY;
+
+    const core = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w, h, d)), mainMat);
+    core.position.y = h * 0.5;
+    tg.add(core);
+
+    const finShape = new THREE.Shape();
+    finShape.moveTo(0, 0);
+    finShape.lineTo(w * 0.28, 0);
+    finShape.quadraticCurveTo(w * 0.18, h * 0.55, 0, h * 1.05);
+    finShape.lineTo(-0.65, h * 1.05);
+    finShape.quadraticCurveTo(-0.65, h * 0.5, -0.65, 0);
+    finShape.closePath();
+    const finGeo = trackGeo(new THREE.ExtrudeGeometry(finShape, { depth: 0.72, bevelEnabled: false, curveSegments: 16 }));
+    finGeo.translate(0, 0, -0.36);
+    for (const side of [-1, 1]) {
+      const f = new THREE.Mesh(finGeo, trimStoneBrightMat);
+      f.position.set(side * (w * 0.5 + 0.08), 0, 0);
+      f.scale.x = side;
+      tg.add(f);
+    }
+
+    const ph = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w * 0.72, 2.5, d * 0.62)), trimStoneBrightMat);
+    ph.position.set(0, h + 1.25, -d * 0.12);
+    tg.add(ph);
+    const roofSlab = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w * 0.96, 0.36, d * 0.88)), trimStoneBrightMat);
+    roofSlab.position.set(0, h + 2.55, 0);
+    tg.add(roofSlab);
+    addRooftopTrees(tg, h + 0.04, w * 0.82, d * 0.78, 4);
+
+    const crownArch = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(w * 0.42, 0.22, 8, 20, Math.PI)), accentBlueMat);
+    crownArch.position.set(0, h + 2.6, 0);
+    tg.add(crownArch);
+
+    skyline.add(tg);
+  };
+
+  // Archetype 4: Low-Rise Foreground Avenue Podiums (strictly below monorail beam y = -3.9!)
+  const buildForegroundPodium = (x: number, z: number, w: number, h: number, d: number, mainMat: THREE.Material) => {
+    const pg = new THREE.Group();
+    pg.position.set(x, -18.5, z);
+    const body = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w, h, d)), mainMat);
+    body.position.y = h * 0.5;
+    pg.add(body);
+    const roofPad = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w + 0.8, 0.4, d + 0.8)), trimStoneBrightMat);
+    roofPad.position.y = h + 0.2;
+    pg.add(roofPad);
+    const overhang = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(w * 0.44, w * 0.36, 0.45, 16)), accentBlueMat);
+    overhang.position.set(0, h * 0.42, d * 0.44);
+    overhang.scale.set(1.05, 1.0, 0.42);
+    pg.add(overhang);
+    addRooftopTrees(pg, h + 0.42, w, d, 4);
+    skyline.add(pg);
+  };
+
+  // --- Foreground Avenue Layer (z in [-30, -34], roofs stay below monorail track!) ---
+  buildForegroundPodium(-30, -32.0, 10.5, 7.6, 6.6, creamRibbonMat);
+  buildForegroundPodium(-14, -33.2, 9.6, 6.8, 6.2, aquaCurtainMat);
+  buildForegroundPodium(11, -32.5, 10.8, 7.8, 6.8, cityMat);
+  buildForegroundPodium(28, -31.8, 10.0, 7.2, 6.4, skyGlassMat);
+  for (let tx = -48; tx <= 48; tx += 9.5) {
+    const treeR = 0.95 + rCity() * 0.45;
+    const tMesh = new THREE.Mesh(
+      trackGeo(new THREE.SphereGeometry(treeR, 8, 6)),
+      Math.round(tx) % 2 === 0 ? rooftopGreenMat : rooftopGreenLightMat
+    );
+    tMesh.position.set(tx + (rCity() - 0.5) * 1.2, -17.4, -24.5 + (rCity() > 0.5 ? 4.4 : -4.4));
+    tMesh.scale.set(1.1, 0.85, 1.1);
+    skyline.add(tMesh);
   }
 
-  // Slender elevated retro-blue monorail guideway track + smoothly gliding monorail car
-  const trackBeam = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(148, 0.65, 1.35)), limestoneMat);
+  // --- Mid-Ground Iconic Retro-Futurist Skyline Layer (composed so crowns/domes/spires frame inside camera shot!) ---
+  buildArtDecoSpireTower(-40, -52, 10.2, 23, 9.0, warmDecoMat, 0.05);
+  buildGoogieDomeTower(-22.5, -48, 4.1, 16.5, aquaCurtainCylMat, 1.02);
+  buildArchButtressTower(-9.5, -52, 8.6, 21.5, 8.0, creamRibbonMat, 0.0);
+  buildGoogieDomeTower(4.0, -49, 4.6, 18.8, skyGlassCylMat, 1.15);
+  buildArtDecoSpireTower(18.5, -54, 9.6, 24.5, 8.8, skyGlassMat, 0.0);
+  buildArchButtressTower(33.5, -48, 8.4, 19.0, 7.8, aquaCurtainMat, 0.0);
+  buildArtDecoSpireTower(48, -56, 10.2, 24.0, 9.2, warmDecoMat, -0.04);
+  // Secondary slightly taller back-mid towers giving rich layered skyline steps
+  buildGoogieDomeTower(-50, -64, 4.8, 22, skyGlassCylMat, 0.96);
+  buildArtDecoSpireTower(-2.5, -66, 9.2, 27.5, 8.4, creamRibbonMat, 0.0, false);
+  buildArtDecoSpireTower(26, -65, 9.4, 26.5, 8.6, creamRibbonMat, 0.0, false);
+
+  // --- Taut Structurally Anchored Curved Glass & Limestone Skybridges ---
+  const buildCurvedSkybridge = (p0: THREE.Vector3, p1: THREE.Vector3, archLift: number, pierDrop: number) => {
+    const mid = p0.clone().lerp(p1, 0.5);
+    const deckCurve = new THREE.CatmullRomCurve3([
+      p0,
+      p0.clone().lerp(mid, 0.55).add(new THREE.Vector3(0, archLift * 0.72, 0)),
+      mid.clone().add(new THREE.Vector3(0, archLift, 0)),
+      p1.clone().lerp(mid, 0.55).add(new THREE.Vector3(0, archLift * 0.72, 0)),
+      p1,
+    ]);
+    const deckTube = new THREE.Mesh(trackGeo(new THREE.TubeGeometry(deckCurve, 24, 0.58, 12, false)), skybridgeGlassMat);
+    skyline.add(deckTube);
+
+    // Sleek concrete parabolic under-arch springing directly out of both tower faces
+    const chordCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(p0.x, p0.y - pierDrop, p0.z),
+      new THREE.Vector3(
+        THREE.MathUtils.lerp(p0.x, mid.x, 0.55),
+        THREE.MathUtils.lerp(p0.y - pierDrop * 0.4, mid.y + archLift - 0.65, 0.65),
+        THREE.MathUtils.lerp(p0.z, mid.z, 0.55)
+      ),
+      new THREE.Vector3(mid.x, mid.y + archLift - 0.62, mid.z),
+      new THREE.Vector3(
+        THREE.MathUtils.lerp(p1.x, mid.x, 0.55),
+        THREE.MathUtils.lerp(p1.y - pierDrop * 0.4, mid.y + archLift - 0.65, 0.65),
+        THREE.MathUtils.lerp(p1.z, mid.z, 0.55)
+      ),
+      new THREE.Vector3(p1.x, p1.y - pierDrop, p1.z),
+    ]);
+    const chord = new THREE.Mesh(trackGeo(new THREE.TubeGeometry(chordCurve, 24, 0.28, 8, false)), trimStoneBrightMat);
+    skyline.add(chord);
+
+    const railCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(p0.x, p0.y + 0.62, p0.z),
+      new THREE.Vector3(mid.x, mid.y + archLift + 0.62, mid.z),
+      new THREE.Vector3(p1.x, p1.y + 0.62, p1.z),
+    ]);
+    const rail = new THREE.Mesh(trackGeo(new THREE.TubeGeometry(railCurve, 20, 0.12, 6, false)), aluminumMat);
+    skyline.add(rail);
+  };
+  // Each endpoint reaches ~1.8m inside both connecting tower shafts so ZERO floating ends!
+  buildCurvedSkybridge(
+    new THREE.Vector3(-20.2, -3.5, -48.2),
+    new THREE.Vector3(-11.8, -3.0, -51.4),
+    0.72,
+    1.8
+  );
+  buildCurvedSkybridge(
+    new THREE.Vector3(-7.0, -1.8, -51.5),
+    new THREE.Vector3(1.8, -1.4, -49.5),
+    0.68,
+    1.7
+  );
+  buildCurvedSkybridge(
+    new THREE.Vector3(6.2, -2.8, -49.6),
+    new THREE.Vector3(15.6, -2.2, -53.2),
+    0.75,
+    1.9
+  );
+  buildCurvedSkybridge(
+    new THREE.Vector3(21.4, -4.6, -53.2),
+    new THREE.Vector3(31.2, -4.2, -48.5),
+    0.65,
+    1.6
+  );
+
+  // --- Distant Atmospheric Pale-Blue Haze Silhouettes (z in [-74, -104]) ---
+  const distantSpecs: { x: number; z: number; w: number; h: number; d: number; kind: 'spire' | 'dome' | 'step' }[] = [
+    { x: -64, z: -82, w: 13, h: 30, d: 11, kind: 'step' },
+    { x: -46, z: -90, w: 14, h: 36, d: 12, kind: 'spire' },
+    { x: -28, z: -78, w: 12, h: 33, d: 11, kind: 'dome' },
+    { x: -13, z: -94, w: 15, h: 40, d: 12, kind: 'spire' },
+    { x: 10, z: -84, w: 15, h: 38, d: 12, kind: 'dome' },
+    { x: 28, z: -92, w: 14, h: 35, d: 11, kind: 'step' },
+    { x: 46, z: -80, w: 13, h: 32, d: 11, kind: 'spire' },
+    { x: 66, z: -88, w: 14, h: 31, d: 12, kind: 'step' },
+    { x: 0, z: -102, w: 16, h: 44, d: 13, kind: 'spire' },
+  ];
+  for (const ds of distantSpecs) {
+    const mat = ds.z < -85 ? hazeSilhouetteFarMat : hazeSilhouetteNearMat;
+    const dg = new THREE.Group();
+    dg.position.set(ds.x, -18.5, ds.z);
+    const body = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(ds.w, ds.h, ds.d)), mat);
+    body.position.y = ds.h * 0.5;
+    dg.add(body);
+    if (ds.kind === 'spire') {
+      const c1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(ds.w * 0.65, ds.h * 0.2, ds.d * 0.65)), mat);
+      c1.position.y = ds.h + ds.h * 0.1;
+      dg.add(c1);
+      const sp = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.14, ds.w * 0.2, 10, 8)), mat);
+      sp.position.y = ds.h + ds.h * 0.2 + 5;
+      dg.add(sp);
+    } else if (ds.kind === 'dome') {
+      const dCap = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(ds.w * 0.42, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5)), mat);
+      dCap.position.y = ds.h;
+      dg.add(dCap);
+      const needle = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.12, 0.24, 8, 6)), mat);
+      needle.position.y = ds.h + ds.w * 0.42 + 3.8;
+      dg.add(needle);
+    } else {
+      const c1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(ds.w * 0.72, ds.h * 0.15, ds.d * 0.72)), mat);
+      c1.position.y = ds.h + ds.h * 0.075;
+      dg.add(c1);
+    }
+    skyline.add(dg);
+  }
+
+  // Slender elevated retro-blue monorail guideway track + sculptural flared Y-pylons!
+  const trackBeam = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(156, 0.68, 1.38)), trimStoneBrightMat);
   trackBeam.position.set(0, -3.9, -24.5);
   skyline.add(trackBeam);
+  const trackStripe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(156, 0.18, 1.46)), accentBlueMat);
+  trackStripe.position.set(0, -3.95, -24.5);
+  skyline.add(trackStripe);
+
+  // Sculptural curved parabolic concrete pylon profile (ExtrudeGeometry)
+  const pylonShape = new THREE.Shape();
+  pylonShape.moveTo(-1.05, 0);
+  pylonShape.lineTo(1.05, 0);
+  pylonShape.quadraticCurveTo(0.46, 7.2, 0.72, 13.8);
+  pylonShape.lineTo(1.45, 14.55);
+  pylonShape.lineTo(-1.45, 14.55);
+  pylonShape.lineTo(-0.72, 13.8);
+  pylonShape.quadraticCurveTo(-0.46, 7.2, -1.05, 0);
+  pylonShape.closePath();
+  const pylonGeo = trackGeo(new THREE.ExtrudeGeometry(pylonShape, { depth: 0.92, bevelEnabled: false, curveSegments: 14 }));
+  pylonGeo.translate(0, 0, -0.46);
+  pylonGeo.rotateY(Math.PI * 0.5);
+
   for (let px = -56; px <= 56; px += 18) {
-    const pylon = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.1, 15.0, 1.1)), limestoneMat);
-    pylon.position.set(px, -11.4, -24.5);
+    const pylon = new THREE.Mesh(pylonGeo, trimStoneBrightMat);
+    pylon.position.set(px, -18.5, -24.5);
     skyline.add(pylon);
+    const collar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.18, 0.28, 1.65)), aluminumMat);
+    collar.position.set(px, -4.3, -24.5);
+    skyline.add(collar);
   }
 
   const monorailCar = new THREE.Group();
   monorailCar.name = 'retro_monorail_car';
   monorailCar.position.set(0, -3.02, -24.5);
-  const carBlueMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x3b78ab, roughness: 0.28, metalness: 0.35 }));
-  const carCreamMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf0eadb, roughness: 0.34, metalness: 0.18 }));
-  const carWindowMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xa4d2eb, roughness: 0.18, metalness: 0.45 }));
+  const carBlueMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x3b78ab, roughness: 0.26, metalness: 0.36 }));
+  const carCreamMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf4eee0, roughness: 0.32, metalness: 0.18 }));
+  const carWindowMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xa6d6f0, roughness: 0.16, metalness: 0.48 }));
+  const carHeadMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfff3cf, emissive: 0xffd788, emissiveIntensity: 1.2 }));
 
-  const carBody = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(9.6, 1.12, 1.48)), carCreamMat);
+  const carBody = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(10.2, 1.14, 1.5)), carCreamMat);
   monorailCar.add(carBody);
-  const carStripe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(9.7, 0.32, 1.52)), carBlueMat);
+  const carStripe = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(10.3, 0.34, 1.54)), carBlueMat);
   carStripe.position.y = -0.28;
   monorailCar.add(carStripe);
-  const carWinBand = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(8.2, 0.38, 1.52)), carWindowMat);
+  const carWinBand = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(8.8, 0.4, 1.54)), carWindowMat);
   carWinBand.position.y = 0.22;
   monorailCar.add(carWinBand);
-  for (const sx of [-4.8, 4.8]) {
-    const nose = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.72, 14, 10)), carCreamMat);
-    nose.scale.set(1.15, 0.78, 1.0);
+  // Subtle aerodynamic roof vent pods
+  for (const vx of [-2.4, 0, 2.4]) {
+    const pod = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.4, 0.18, 0.72)), aluminumMat);
+    pod.position.set(vx, 0.64, 0);
+    monorailCar.add(pod);
+  }
+  for (const sx of [-5.1, 5.1]) {
+    const nose = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.74, 14, 10)), carCreamMat);
+    nose.scale.set(1.22, 0.78, 1.0);
     nose.position.x = sx;
     monorailCar.add(nose);
+    const hl = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.14, 8, 6)), carHeadMat);
+    hl.position.set(sx + Math.sign(sx) * 0.84, -0.08, 0);
+    monorailCar.add(hl);
   }
   skyline.add(monorailCar);
 
