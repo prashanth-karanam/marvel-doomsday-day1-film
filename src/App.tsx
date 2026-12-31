@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createSharedGeometries } from './arena/geometries';
+import { createTextureBundle } from './arena/textures';
+import { CLOSED_LIP, dampLip } from './arena/lipSync';
+import { applyFaceLipSync } from './arena/day1Rigs';
 import { createDay1Props } from './arena/day1Props';
 import { createDay1SkyDome } from './arena/day1Sky';
 import { createDay1Textures } from './arena/day1Textures';
@@ -127,6 +130,7 @@ export default function App() {
 
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     const sharedGeo = createSharedGeometries();
+    const baseTex = createTextureBundle(maxAniso);
 
     // --- SCENE 1: LATVERIA (Sequence 1, Scenes 1–8) ---
     const scene1 = new THREE.Scene();
@@ -175,9 +179,19 @@ export default function App() {
     const cast2 = {
       reed: buildReed828Rig(sharedGeo),
       sue: buildSue828Rig(sharedGeo),
-      ben: buildBen828Rig(sharedGeo),
+      ben: buildBen828Rig(sharedGeo, baseTex),
       johnny: buildJohnny828Rig(sharedGeo),
       franklin: buildFranklin828Rig(sharedGeo),
+    };
+    // Stateful damped lip shapes (zero flicker across every character!)
+    const lipState = {
+      victor: { ...CLOSED_LIP },
+      boris: { ...CLOSED_LIP },
+      reed: { ...CLOSED_LIP },
+      sue: { ...CLOSED_LIP },
+      ben: { ...CLOSED_LIP },
+      johnny: { ...CLOSED_LIP },
+      franklin: { ...CLOSED_LIP },
     };
     scene2.add(sky2.mesh, world2.group, props2.group, cast2.reed.root, cast2.sue.root, cast2.ben.root, cast2.johnny.root, cast2.franklin.root);
 
@@ -187,6 +201,10 @@ export default function App() {
         const beat = computeDay1State(t);
         applyVictorDay1Pose(victor, beat);
         applyBorisDay1Pose(boris, beat);
+        lipState.victor = dampLip(lipState.victor, beat.victorLip, dt, 15);
+        lipState.boris = dampLip(lipState.boris, beat.borisLip, dt, 15);
+        applyFaceLipSync(victor.face, lipState.victor);
+        applyFaceLipSync(boris.face, lipState.boris);
         victor.root.updateMatrixWorld(true);
         boris.root.updateMatrixWorld(true);
 
@@ -262,6 +280,16 @@ export default function App() {
       } else {
         const beat = computeDay2State(t);
         applyDay2CastPoses(cast2, beat);
+        lipState.reed = dampLip(lipState.reed, beat.reedLip, dt, 15);
+        lipState.sue = dampLip(lipState.sue, beat.sueLip, dt, 15);
+        lipState.ben = dampLip(lipState.ben, beat.benLip, dt, 15);
+        lipState.johnny = dampLip(lipState.johnny, beat.johnnyLip, dt, 15);
+        lipState.franklin = dampLip(lipState.franklin, beat.franklinLip, dt, 15);
+        applyFaceLipSync(cast2.reed.face, lipState.reed);
+        applyFaceLipSync(cast2.sue.face, lipState.sue);
+        applyFaceLipSync(cast2.ben.face, lipState.ben);
+        applyFaceLipSync(cast2.johnny.face, lipState.johnny);
+        applyFaceLipSync(cast2.franklin.face, lipState.franklin);
         sky2.update(t, beat.seamReveal);
         world2.update(t, dt, { seamReveal: beat.seamReveal, shadowAnomaly: beat.shadowAnomaly, radioActive: beat.radioActive });
         props2.update(t, dt, { radioActive: beat.radioActive, collapseAmt: beat.collapseAmt, drawerOpen: beat.drawerOpen });
@@ -388,6 +416,7 @@ export default function App() {
       world2.dispose();
       sky2.dispose();
       tex2.dispose();
+      baseTex.dispose();
       sharedGeo.dispose();
       envTarget.dispose();
       renderer.dispose();

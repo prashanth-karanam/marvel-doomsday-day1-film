@@ -107,26 +107,26 @@ const SHOTS: ShotDef[] = [
     target: [[0.0, 2.8, -28.0], [0.0, 2.2, -20.0]],
     fov0: 46, fov1: 42, drift: 0.0,
   },
-  // Scene 10: Tactile macro on the TWIN shortwave radio at (-4.95, 0.72, -1.65) -> pan up to Reed!
+  // Scene 10: Front-3/4 Reed Richards beside TWIN copper shortwave radio (full face, silver wings, glasses & "4"!)
   {
     t0: 6.5, t1: 14.0,
-    pos: [[-3.45, 1.38, -0.55], [-3.1, 1.54, -0.25]],
-    target: [[-4.95, 0.92, -1.65], [-3.75, 1.55, -2.05]],
-    fov0: 38, fov1: 46, drift: 0.008,
+    pos: [[-3.15, 1.72, -0.05], [-2.95, 1.72, -0.25]],
+    target: [[-3.95, 1.54, -1.9], [-3.85, 1.58, -1.95]],
+    fov0: 54, fov1: 50, drift: 0.008,
   },
-  // Scene 11: Front-3/4 two-shot — Sue reads Reed's jaw & shoulders beside study desk (faces visible!)
+  // Scene 11: Clean front-side two-shot — Reed & Sue side-by-side (zero overlap, both faces visible!)
   {
     t0: 14.0, t1: 26.0,
-    pos: [[4.35, 1.62, -3.55], [4.1, 1.6, -3.35]],
-    target: [[3.25, 1.48, -1.75], [3.35, 1.46, -1.8]],
-    fov0: 50, fov1: 46, drift: 0.01,
+    pos: [[3.25, 1.66, -3.95], [3.15, 1.64, -3.75]],
+    target: [[3.15, 1.52, -1.85], [3.18, 1.52, -1.85]],
+    fov0: 52, fov1: 46, drift: 0.008,
   },
-  // Scene 12a: Warm sunlit living room — Ben & Franklin building painted wood blocks at (-2.1, 0.024, -1.25)
+  // Scene 12a: Warm sunlit living room — Ben's rocky face + "4", Franklin's round kid face & Johnny!
   {
     t0: 26.0, t1: 37.5,
-    pos: [[0.85, 1.56, 2.15], [0.15, 1.32, 1.45]],
-    target: [[-2.05, 0.88, -1.15], [-2.1, 0.65, -1.25]],
-    fov0: 50, fov1: 44, drift: 0.008,
+    pos: [[-0.05, 1.52, 1.85], [-0.45, 1.42, 1.45]],
+    target: [[-1.95, 1.15, -0.95], [-2.0, 1.05, -1.05]],
+    fov0: 56, fov1: 52, drift: 0.008,
   },
   // Scene 12b: RAJAMOULI DRAMATIC IRONY — sunlit north window shadow bending backward on floor!
   {
@@ -135,12 +135,12 @@ const SHOTS: ShotDef[] = [
     target: [[-1.95, 0.05, -2.75], [-1.95, 0.05, -3.1]],
     fov0: 46, fov1: 42, drift: 0.0,
   },
-  // Scene 13: Johnny & Ben quiet uneasy beat (front-side faces!)
+  // Scene 13: Clean front-3/4 Johnny & Ben uneasy beat (Johnny's expression turns serious!)
   {
     t0: 43.0, t1: 52.5,
-    pos: [[0.35, 1.78, 0.85], [0.1, 1.74, 0.45]],
-    target: [[-1.5, 1.56, -0.65], [-1.15, 1.58, -0.75]],
-    fov0: 46, fov1: 42, drift: 0.01,
+    pos: [[-1.75, 1.68, -2.55], [-1.45, 1.66, -2.25]],
+    target: [[-0.75, 1.56, -1.05], [-0.65, 1.56, -1.1]],
+    fov0: 48, fov1: 42, drift: 0.008,
   },
   // Scene 14: Sue sees the faint noon hairline black crack across bright retro-blue sky!
   {
@@ -149,19 +149,26 @@ const SHOTS: ShotDef[] = [
     target: [[-0.85, 2.85, -18.0], [-0.55, 3.85, -26.0]],
     fov0: 46, fov1: 50, drift: 0.005,
   },
-  // Scene 15: TACTILE MACRO PAYOFF — Reed's sliding walnut drawer & sepia college photo with Victor (4.61, 0.62, -2.51)!
+  // Scene 15: TACTILE MACRO PAYOFF — Reed's sliding walnut drawer & sepia college photo with Victor
   {
     t0: 59.5, t1: 68.0,
     pos: [[4.55, 1.38, -1.35], [4.58, 1.24, -1.68]],
     target: [[4.61, 0.62, -2.46], [4.61, 0.61, -2.5]],
     fov0: 38, fov1: 30, drift: 0.004,
   },
-  // Scene 16: Franklin's crayon drawing of TWO HOUSES HANGING ROOF-TO-ROOF (clear of bedside lamp!)
+  // Scene 16a: Unobstructed macro on Franklin's crayon drawing of two houses roof-to-roof
   {
-    t0: 68.0, t1: 78.0,
-    pos: [[-2.58, 1.32, 4.38], [-2.55, 1.18, 4.18]],
+    t0: 68.0, t1: 70.6,
+    pos: [[-2.58, 1.32, 4.38], [-2.55, 1.2, 4.2]],
     target: [[-2.52, 0.56, 3.65], [-2.52, 0.55, 3.64]],
-    fov0: 42, fov1: 34, drift: 0.004,
+    fov0: 42, fov1: 35, drift: 0.004,
+  },
+  // Scene 16b: FRANKLIN'S FACE clear of bedside lamp! Innocent wide eyes & smooth speaking lips
+  {
+    t0: 70.6, t1: 78.0,
+    pos: [[-1.65, 1.18, 3.35], [-1.78, 1.14, 3.22]],
+    target: [[-2.55, 0.98, 2.85], [-2.55, 0.98, 2.85]],
+    fov0: 44, fov1: 38, drift: 0.006,
   },
 ];
 
