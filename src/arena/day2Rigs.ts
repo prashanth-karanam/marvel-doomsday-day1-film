@@ -99,7 +99,7 @@ function buildDramaRig(geo: SharedGeometries, spec: CastSpec): DramaCastRig {
   root.add(bodyPivot);
 
   const torso = new THREE.Group();
-  torso.position.set(0, 0.9, 0);
+  torso.position.set(0, 0.56, 0);
   bodyPivot.add(torso);
 
   add(torso, geo.uTorso, shirtMat, 0, 0.6, 0, 0, 0, 0, spec.bulk, spec.heightStretch, spec.bulk * 0.96);
@@ -127,7 +127,8 @@ function buildDramaRig(geo: SharedGeometries, spec: CastSpec): DramaCastRig {
   add(head, tr.geo(makeBeveledBox(0.14, 0.24, 0.16, 0.04, 0.02)), skinMat, 0, -0.05, 0.5 * hScale, 0.16);
 
   if (!spec.rockySkin) {
-    add(head, geo.hairCap, hairMat, 0, 0.22, -0.08, -0.08, 0, 0, hScale * 0.98, 0.88, hScale * 1.02);
+    add(head, geo.hairCap, hairMat, 0, 0.24, -0.15, -0.12, 0, 0, hScale * 1.0, 0.88, hScale * 0.96);
+    add(head, tr.geo(makeBeveledBox(1.0 * hScale, 0.56, 0.28, 0.08, 0.03)), hairMat, 0, 0.04, -0.44 * hScale);
     if (spec.silverTemples) {
       const silverMat = tr.mat({ color: '#c8cfd6', roughness: 0.72 });
       const sGeo = tr.geo(makeBeveledBox(0.1, 0.28, 0.34, 0.03, 0.01));
