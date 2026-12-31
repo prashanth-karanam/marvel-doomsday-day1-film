@@ -777,7 +777,7 @@ export function createDay1World(maxAniso: number, tex: Day1Textures): Day1World 
     const corridor = Math.max(0, Math.abs(x + Math.sin(z * 0.06) * 4.5) - 9.0);
     y += Math.pow(corridor, 1.32) * 0.14;
     if (z < -56) {
-      y += Math.pow((-56 - z) * 0.35, 1.55);
+      y += Math.min(22.0, Math.pow((-56 - z) * 0.25, 1.32));
     }
     tPos.setZ(i, z);
     tPos.setY(i, y);

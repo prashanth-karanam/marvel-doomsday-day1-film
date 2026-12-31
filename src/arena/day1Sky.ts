@@ -107,36 +107,36 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
     float reveal = clamp(uSeamReveal, 0.0, 1.0);
     float northMask = smoothstep(0.05, -0.30, dir.z);
     if (reveal > 0.001 && northMask > 0.001) {
-      // Gently angled razor hairline across the north horizon sky above Castle Doom
+      // Gently angled razor hairline right across open sky above Castle Doom spires
       float seamJitter = (fbm(vec2(dir.x * 16.0, 2.7)) - 0.5) * 0.0028;
-      float seamY = 0.115 + dir.x * 0.042 + seamJitter;
+      float seamY = 0.225 + dir.x * 0.025 + seamJitter;
       float dSigned = dir.y - seamY;
       float dAbs = abs(dSigned);
 
       // Horizontal taper toward far east/west periphery so it parts the sky cleanly
-      float spanMask = smoothstep(0.95, 0.16, abs(dir.x)) * northMask;
+      float spanMask = smoothstep(0.95, 0.14, abs(dir.x)) * northMask;
       float seamActive = reveal * spanMask;
 
       // Faint monochrome inverted distant city skyline hanging upside down directly ABOVE the seam
       if (dSigned > 0.0) {
         float cityMask = invertedCityMask(dir.x + 0.12, dSigned);
         // Restrained ghost slate-blue silhouette + soft cold mist veil
-        vec3 ghostCol = mix(vec3(0.035, 0.058, 0.095), vec3(0.14, 0.21, 0.31), smoothstep(0.0, 0.12, dSigned));
-        float mistBand = smoothstep(0.16, 0.0, dSigned) * 0.22;
-        col = mix(col, col + vec3(0.07, 0.10, 0.15) * mistBand, seamActive);
-        col = mix(col, ghostCol, cityMask * seamActive * 0.72);
+        vec3 ghostCol = mix(vec3(0.028, 0.048, 0.082), vec3(0.16, 0.24, 0.36), smoothstep(0.0, 0.13, dSigned));
+        float mistBand = smoothstep(0.18, 0.0, dSigned) * 0.28;
+        col = mix(col, col + vec3(0.08, 0.12, 0.18) * mistBand, seamActive);
+        col = mix(col, ghostCol, cityMask * seamActive * 0.86);
       }
 
       // Ultra-subtle cold-white refraction edge hugging the pitch-black tear (zero neon green!)
-      float refractThickness = mix(0.004, 0.013, reveal);
-      float refractEdge = smoothstep(refractThickness, 0.0016, dAbs) * smoothstep(0.0005, 0.0022, dAbs);
+      float refractThickness = mix(0.005, 0.016, reveal);
+      float refractEdge = smoothstep(refractThickness, 0.0018, dAbs) * smoothstep(0.0005, 0.0024, dAbs);
       float edgeFlicker = 0.90 + 0.10 * sin(dir.x * 48.0 + uTime * 0.9);
-      col += vec3(0.72, 0.82, 0.94) * refractEdge * seamActive * 0.52 * edgeFlicker;
+      col += vec3(0.76, 0.86, 0.98) * refractEdge * seamActive * 0.68 * edgeFlicker;
 
       // Razor-thin pitch-black hairline tear parting the pre-dawn clouds
-      float coreHalfWidth = mix(0.0006, 0.0038, reveal);
-      float seamCore = smoothstep(coreHalfWidth, coreHalfWidth * 0.22, dAbs);
-      col = mix(col, vec3(0.002, 0.003, 0.006), seamCore * seamActive);
+      float coreHalfWidth = mix(0.0012, 0.0052, reveal);
+      float seamCore = smoothstep(coreHalfWidth, coreHalfWidth * 0.25, dAbs);
+      col = mix(col, vec3(0.001, 0.002, 0.004), seamCore * seamActive);
     }
 
     gl_FragColor = vec4(col, 1.0);
