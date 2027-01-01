@@ -8,7 +8,7 @@
 ## Scene 17 — Ten Thousand Fragile Glasses *(Yggdrasil Root-Throne)*
 Open wide and impossibly low. Not glossy green sci-fi — treat Yggdrasil like a cathedral built out of ancient blackened oak and tired amber-gold lantern light. Twisted roots tower into dark mist overhead, weaving together into faint pulsing ribbons of dying warmth.
 
-Far inside the vaulted hollow sits **Loki** on a stark stone seat. No horned crown today. Just a heavy dark forest-emerald draped cloak weathered at the hem, tired shoulders, elbows resting slightly forward as if the weight of ten thousand worlds sits literally between his shoulder blades. Thin golden-green timeline strands slip steadily across his bare fingers.
+Far inside the vaulted hollow sits **Loki** on a stark stone seat. Resting heavily across his dark raven hair sits his weathered antique-gold **God of Stories horned crown** — two curved horns catching faint amber firelight. A heavy dark forest-emerald draped cloak weathered at the hem hangs from tired shoulders, elbows resting slightly forward as if the weight of ten thousand worlds sits literally between his shoulder blades. Thin golden-green timeline strands slip steadily across his bare fingers.
 
 Let us stay with the sound of *creaking wood* and distant ice cracking. No roaring score.
 

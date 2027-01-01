@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { makeBeveledBox, type SharedGeometries } from './geometries';
 import { buildArticulatedMouth, type FaceRig } from './day1Rigs';
-import { buildSculptedHair } from './hairBuilder';
+import { buildAnimeHair } from './animeHair';
+import { createRobloxFace, type RobloxFaceController } from './robloxFace';
 import type { TextureBundle } from './textures';
 
 export interface DramaCastRig {
@@ -22,6 +23,7 @@ export interface DramaCastRig {
   lHip: THREE.Group;
   lKnee: THREE.Group;
   face: FaceRig;
+  robloxFace: RobloxFaceController;
   dispose: () => void;
 }
 
@@ -217,20 +219,35 @@ export function buildReed828Rig(geo: SharedGeometries): DramaCastRig {
   head.position.set(0, 0.52, 0);
   headPivot.add(head);
 
-  // Slightly narrower, sharp scientist jaw
+  // Slightly narrower, sharp scientist jaw + sleek anime hair w/ feathered silver Reed wings!
   add(head, geo.headCore, skinMat, 0, 0, 0, 0, 0, 0, 0.9, 1.02, 0.94);
-  add(head, tr.trackGeo(makeBeveledBox(0.13, 0.25, 0.16, 0.04, 0.015)), skinMat, 0, -0.04, 0.49, 0.15);
-  buildSculptedHair(head, tr, 'reed', '#231e1a', 0.9, 1.02, 0.94, '#d9dfe6');
+  buildAnimeHair(head, tr, 'reed', 0.9, 1.02, 0.94);
 
   const eyes = makeNaturalEyes(head, tr, skinMat, hairMat, '#365873', 1.0, 0.19, 0.06, 0.465);
-
-  // Iconic subtle thin retro scholar glasses (gives instant silhouette read!)
-  const ringG = tr.trackGeo(new THREE.TorusGeometry(0.135, 0.016, 8, 20));
-  add(head, ringG, rimMat, -0.19, 0.06, 0.52);
-  add(head, ringG, rimMat, 0.19, 0.06, 0.52);
-  add(head, tr.trackGeo(makeBeveledBox(0.11, 0.018, 0.02, 0.005, 0.002)), rimMat, 0, 0.07, 0.52);
+  // Iconic subtle thin retro scholar glasses sitting cleanly in front of 2D anime face!
+  const ringG = tr.trackGeo(new THREE.TorusGeometry(0.145, 0.015, 8, 20));
+  add(head, ringG, rimMat, -0.185, 0.02, 0.515);
+  add(head, ringG, rimMat, 0.185, 0.02, 0.515);
+  add(head, tr.trackGeo(makeBeveledBox(0.09, 0.018, 0.02, 0.005, 0.002)), rimMat, 0, 0.03, 0.515);
 
   const mouth = buildArticulatedMouth(head, tr, '#946256', -0.27, 0.485, 0.27);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  eyes.exposedBrow.visible = false; eyes.otherBrow.visible = false;
+  mouth.upperLip.visible = false; mouth.lowerLip.visible = false; mouth.mouthCavity.visible = false;
+  const robloxFace = createRobloxFace(head, {
+    skin: '#e7c6ae',
+    irisTop: '#243c52',
+    irisBottom: '#4b7fa8',
+    eyeAccent: '#9bc6de',
+    browColor: '#241e19',
+    blushAlpha: 0.08,
+    eyeScale: 0.96,
+    lashThickness: 13,
+    lipTint: '#592c2d',
+    noseStyle: 'tinyLine',
+  }, 0.88, 0.96, 0.492, -0.02);
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.27, 0.56);
   head.add(mouthAnchor);
@@ -272,7 +289,8 @@ export function buildReed828Rig(geo: SharedGeometries): DramaCastRig {
     rShoulder: rA.sh, rElbow: rA.el, lShoulder: lA.sh, lElbow: lA.el,
     rHip: rL.hip, rKnee: rL.knee, lHip: lL.hip, lKnee: lL.knee,
     face: { ...eyes, ...mouth, mouthAnchor },
-    dispose: () => tr.dispose(),
+    robloxFace,
+    dispose: () => { robloxFace.dispose(); tr.dispose(); },
   };
 }
 
@@ -326,13 +344,30 @@ export function buildBen828Rig(geo: SharedGeometries, baseTex: TextureBundle): D
   head.position.set(0, 0.5, 0);
   headPivot.add(head);
 
-  // Heavy craggy rock skull & iconic shelf brow
+  // Heavy craggy rock skull & iconic shelf brow (keep real Thing rock PBR!)
   add(head, geo.headCore, rockMat, 0, 0, 0, 0, 0, 0, 1.08, 1.02, 1.06);
-  add(head, tr.trackGeo(makeBeveledBox(1.12, 0.28, 0.36, 0.07, 0.04)), rockMat, 0, 0.26, 0.44);
-  add(head, tr.trackGeo(makeBeveledBox(0.22, 0.24, 0.22, 0.06, 0.03)), rockMat, 0, -0.02, 0.54, 0.14);
+  add(head, tr.trackGeo(makeBeveledBox(1.12, 0.26, 0.32, 0.07, 0.04)), rockMat, 0, 0.31, 0.45);
 
   const eyes = makeNaturalEyes(head, tr, rockMat, rockMat, '#4682b4', 1.05, 0.23, 0.06, 0.52);
   const mouth = buildArticulatedMouth(head, tr, '#7a3f1d', -0.27, 0.54, 0.32);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  eyes.exposedBrow.visible = false; eyes.otherBrow.visible = false;
+  mouth.upperLip.visible = false; mouth.lowerLip.visible = false; mouth.mouthCavity.visible = false;
+  const robloxFace = createRobloxFace(head, {
+    skin: '#d96b27',
+    irisTop: '#24588c',
+    irisBottom: '#5ea6e0',
+    eyeAccent: '#bfe4ff',
+    browColor: '#4f240b',
+    browThickness: 20,
+    blushAlpha: 0.0,
+    eyeScale: 0.96,
+    lashThickness: 14,
+    lipTint: '#471e09',
+    noseStyle: 'tinyLine',
+  }, 1.06, 0.96, 0.548, -0.02);
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.27, 0.62);
   head.add(mouthAnchor);
@@ -373,7 +408,8 @@ export function buildBen828Rig(geo: SharedGeometries, baseTex: TextureBundle): D
     rShoulder: rA.sh, rElbow: rA.el, lShoulder: lA.sh, lElbow: lA.el,
     rHip: rL.hip, rKnee: rL.knee, lHip: lL.hip, lKnee: lL.knee,
     face: { ...eyes, ...mouth, mouthAnchor },
-    dispose: () => tr.dispose(),
+    robloxFace,
+    dispose: () => { robloxFace.dispose(); tr.dispose(); },
   };
 }
 
@@ -418,11 +454,27 @@ export function buildSue828Rig(geo: SharedGeometries): DramaCastRig {
   headPivot.add(head);
 
   add(head, geo.headCore, skinMat, 0, 0, 0, 0, 0, 0, 0.9, 0.96, 0.92);
-  add(head, tr.trackGeo(makeBeveledBox(0.12, 0.22, 0.15, 0.04, 0.015)), skinMat, 0, -0.05, 0.48, 0.14);
-  buildSculptedHair(head, tr, 'sue', '#c8a35d', 0.9, 0.96, 0.92);
+  buildAnimeHair(head, tr, 'sue', 0.9, 0.96, 0.92);
 
   const eyes = makeNaturalEyes(head, tr, skinMat, hairMat, '#467ba8', 1.02, 0.19, 0.06, 0.46);
   const mouth = buildArticulatedMouth(head, tr, '#b56e64', -0.25, 0.475, 0.24);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  eyes.exposedBrow.visible = false; eyes.otherBrow.visible = false;
+  mouth.upperLip.visible = false; mouth.lowerLip.visible = false; mouth.mouthCavity.visible = false;
+  const robloxFace = createRobloxFace(head, {
+    skin: '#efd1ba',
+    irisTop: '#24588a',
+    irisBottom: '#5ea6db',
+    eyeAccent: '#b4e4ff',
+    browColor: '#9c783c',
+    blushAlpha: 0.2,
+    eyeScale: 1.05,
+    lashThickness: 16,
+    lipTint: '#853844',
+    noseStyle: 'dot',
+  }, 0.88, 0.92, 0.478, -0.02);
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.25, 0.54);
   head.add(mouthAnchor);
@@ -463,7 +515,8 @@ export function buildSue828Rig(geo: SharedGeometries): DramaCastRig {
     rShoulder: rA.sh, rElbow: rA.el, lShoulder: lA.sh, lElbow: lA.el,
     rHip: rL.hip, rKnee: rL.knee, lHip: lL.hip, lKnee: lL.knee,
     face: { ...eyes, ...mouth, mouthAnchor },
-    dispose: () => tr.dispose(),
+    robloxFace,
+    dispose: () => { robloxFace.dispose(); tr.dispose(); },
   };
 }
 
@@ -512,11 +565,27 @@ export function buildJohnny828Rig(geo: SharedGeometries): DramaCastRig {
   headPivot.add(head);
 
   add(head, geo.headCore, skinMat, 0, 0, 0, 0, 0, 0, 0.92, 0.99, 0.94);
-  add(head, tr.trackGeo(makeBeveledBox(0.13, 0.24, 0.16, 0.04, 0.015)), skinMat, 0, -0.04, 0.49, 0.16);
-  buildSculptedHair(head, tr, 'johnny', '#bf9245', 0.92, 1.0, 0.94);
+  buildAnimeHair(head, tr, 'johnny', 0.92, 1.0, 0.94);
 
   const eyes = makeNaturalEyes(head, tr, skinMat, hairMat, '#4674a2', 1.02, 0.19, 0.06, 0.47);
   const mouth = buildArticulatedMouth(head, tr, '#a46b5c', -0.26, 0.485, 0.27);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  eyes.exposedBrow.visible = false; eyes.otherBrow.visible = false;
+  mouth.upperLip.visible = false; mouth.lowerLip.visible = false; mouth.mouthCavity.visible = false;
+  const robloxFace = createRobloxFace(head, {
+    skin: '#e6c0a2',
+    irisTop: '#2b5882',
+    irisBottom: '#579ad6',
+    eyeAccent: '#f0b865',
+    browColor: '#8d6628',
+    blushAlpha: 0.11,
+    eyeScale: 1.0,
+    lashThickness: 14,
+    lipTint: '#632e2c',
+    noseStyle: 'tinyLine',
+  }, 0.90, 0.94, 0.492, -0.02);
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.26, 0.56);
   head.add(mouthAnchor);
@@ -558,7 +627,8 @@ export function buildJohnny828Rig(geo: SharedGeometries): DramaCastRig {
     rShoulder: rA.sh, rElbow: rA.el, lShoulder: lA.sh, lElbow: lA.el,
     rHip: rL.hip, rKnee: rL.knee, lHip: lL.hip, lKnee: lL.knee,
     face: { ...eyes, ...mouth, mouthAnchor },
-    dispose: () => tr.dispose(),
+    robloxFace,
+    dispose: () => { robloxFace.dispose(); tr.dispose(); },
   };
 }
 
@@ -607,17 +677,31 @@ export function buildFranklin828Rig(geo: SharedGeometries): DramaCastRig {
   head.position.set(0, 0.62, 0);
   headPivot.add(head);
 
-  // Soft ROUND child face (big expressive head ratio!)
+  // Soft ROUND child face (big adorable expressive anime head ratio!)
   add(head, geo.headRound, skinMat, 0, 0, 0, 0, 0, 0, 1.18, 1.1, 1.14);
-  // Cute little button nose
-  add(head, tr.trackGeo(new THREE.SphereGeometry(0.085, 12, 10)), skinMat, 0, -0.06, 0.64);
-  // Soft rounded fluffy hair shell matching headRound perfectly (zero square corners!)
-  add(head, tr.trackGeo(new THREE.SphereGeometry(0.71, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.6)), hairMat, 0, 0.1, -0.04, -0.22, 0, 0, 1.0, 0.96, 0.98);
-  // Soft fringe puff across forehead
-  add(head, tr.trackGeo(makeBeveledBox(0.84, 0.24, 0.34, 0.1, 0.04)), hairMat, 0, 0.42, 0.42, 0.26, 0, 0.06);
+  // Soft rounded fluffy blonde cap + cute anime hair tufts wrapping headRound cleanly!
+  add(head, tr.trackGeo(new THREE.SphereGeometry(0.71, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58)), hairMat, 0, 0.1, -0.04, -0.22, 0, 0, 1.0, 0.96, 0.98);
+  buildAnimeHair(head, tr, 'franklin', 1.04, 1.04, 1.02);
 
   const eyes = makeNaturalEyes(head, tr, skinMat, hairMat, '#4f88c2', 1.32, 0.25, 0.04, 0.60);
   const mouth = buildArticulatedMouth(head, tr, '#c27b70', -0.28, 0.60, 0.26);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  eyes.exposedBrow.visible = false; eyes.otherBrow.visible = false;
+  mouth.upperLip.visible = false; mouth.lowerLip.visible = false; mouth.mouthCavity.visible = false;
+  const robloxFace = createRobloxFace(head, {
+    skin: '#f4d9c4',
+    irisTop: '#2466a8',
+    irisBottom: '#6cb8f0',
+    eyeAccent: '#d6f0ff',
+    browColor: '#ad8b46',
+    blushAlpha: 0.28,
+    eyeScale: 1.16,
+    lashThickness: 15,
+    lipTint: '#8a3e44',
+    noseStyle: 'dot',
+  }, 0.86, 0.84, 0.635, -0.04);
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.28, 0.68);
   head.add(mouthAnchor);
@@ -658,6 +742,7 @@ export function buildFranklin828Rig(geo: SharedGeometries): DramaCastRig {
     rShoulder: rA.sh, rElbow: rA.el, lShoulder: lA.sh, lElbow: lA.el,
     rHip: rL.hip, rKnee: rL.knee, lHip: lL.hip, lKnee: lL.knee,
     face: { ...eyes, ...mouth, mouthAnchor },
-    dispose: () => tr.dispose(),
+    robloxFace,
+    dispose: () => { robloxFace.dispose(); tr.dispose(); },
   };
 }

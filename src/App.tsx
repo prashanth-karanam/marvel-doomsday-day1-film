@@ -5,7 +5,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createSharedGeometries } from './arena/geometries';
 import { createTextureBundle } from './arena/textures';
 import { CLOSED_LIP, dampLip } from './arena/lipSync';
-import { applyFaceLipSync } from './arena/day1Rigs';
 import { createDay1Props } from './arena/day1Props';
 import { createDay1SkyDome } from './arena/day1Sky';
 import { createDay1Textures } from './arena/day1Textures';
@@ -243,8 +242,26 @@ export default function App() {
         applyBorisDay1Pose(boris, beat);
         lipState.victor = dampLip(lipState.victor, beat.victorLip, dt, 15);
         lipState.boris = dampLip(lipState.boris, beat.borisLip, dt, 15);
-        applyFaceLipSync(victor.face, lipState.victor);
-        applyFaceLipSync(boris.face, lipState.boris);
+        const b1 = (seed: number) => {
+          const p = (t + seed) % 4.2;
+          return p > 3.98 ? Math.sin(((p - 3.98) / 0.22) * Math.PI) : 0;
+        };
+        victor.robloxFace.update({
+          lip: lipState.victor,
+          blink: b1(0.3),
+          mood: t >= 82.8 ? 'grief' : 'weary',
+          lookX: Math.sin(t * 0.45) * 0.12,
+          lookY: 0,
+          shadowTop: t >= 82.8 ? 0.28 : 0.08,
+          eyeGlow: t >= 82.8 ? 0.22 : 0.0,
+        });
+        boris.robloxFace.update({
+          lip: lipState.boris,
+          blink: b1(2.1),
+          mood: t >= 29.0 ? 'weary' : 'warm',
+          lookX: 0,
+          lookY: 0,
+        });
         victor.root.updateMatrixWorld(true);
         boris.root.updateMatrixWorld(true);
 
@@ -325,11 +342,15 @@ export default function App() {
         lipState.ben = dampLip(lipState.ben, beat.benLip, dt, 15);
         lipState.johnny = dampLip(lipState.johnny, beat.johnnyLip, dt, 15);
         lipState.franklin = dampLip(lipState.franklin, beat.franklinLip, dt, 15);
-        applyFaceLipSync(cast2.reed.face, lipState.reed);
-        applyFaceLipSync(cast2.sue.face, lipState.sue);
-        applyFaceLipSync(cast2.ben.face, lipState.ben);
-        applyFaceLipSync(cast2.johnny.face, lipState.johnny);
-        applyFaceLipSync(cast2.franklin.face, lipState.franklin);
+        const b2 = (seed: number) => {
+          const p = (t + seed) % 4.0;
+          return p > 3.78 ? Math.sin(((p - 3.78) / 0.22) * Math.PI) : 0;
+        };
+        cast2.reed.robloxFace.update({ lip: lipState.reed, blink: b2(0.2), mood: t >= 59.5 ? 'grief' : 'weary', lookX: 0, lookY: 0 });
+        cast2.sue.robloxFace.update({ lip: lipState.sue, blink: b2(1.1), mood: t >= 52.5 ? 'guarded' : 'warm', lookX: 0, lookY: 0 });
+        cast2.ben.robloxFace.update({ lip: lipState.ben, blink: b2(2.0), mood: t >= 43.0 ? 'weary' : 'warm', lookX: 0, lookY: 0 });
+        cast2.johnny.robloxFace.update({ lip: lipState.johnny, blink: b2(2.9), mood: t >= 43.0 ? 'guarded' : 'warm', lookX: 0, lookY: 0 });
+        cast2.franklin.robloxFace.update({ lip: lipState.franklin, blink: b2(3.5), mood: t >= 68.0 ? 'awe' : 'warm', lookX: 0, lookY: 0 });
         sky2.update(t, beat.seamReveal);
         world2.update(t, dt, { seamReveal: beat.seamReveal, shadowAnomaly: beat.shadowAnomaly, radioActive: beat.radioActive });
         props2.update(t, dt, { radioActive: beat.radioActive, collapseAmt: beat.collapseAmt, drawerOpen: beat.drawerOpen });

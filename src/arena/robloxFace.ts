@@ -15,6 +15,10 @@ export interface RobloxFaceStyle {
   lashThickness?: number;
   lipTint?: string;
   noseStyle?: 'dot' | 'tinyLine';
+  browThickness?: number;
+  mustacheColor?: string;
+  beardColor?: string;
+  noScleraShadow?: boolean;
 }
 
 export interface RobloxFaceState {
@@ -340,7 +344,7 @@ export function createRobloxFace(
     const raise = state.mood === 'awe' ? -12 : state.mood === 'grief' ? -4 : state.mood === 'guarded' ? 8 : 0;
     ctx.save();
     ctx.strokeStyle = style.browColor;
-    ctx.lineWidth = 11;
+    ctx.lineWidth = style.browThickness ?? 11;
     ctx.lineCap = 'round';
     for (const side of [-1, 1] as const) {
       const bx = SIZE * 0.5 + side * 102;
@@ -355,6 +359,21 @@ export function createRobloxFace(
       ctx.restore();
     }
     ctx.restore();
+
+    // Optional clean painted smith beard (under mouth so speaking lips NEVER clip!)
+    if (style.beardColor) {
+      ctx.save();
+      ctx.fillStyle = style.beardColor;
+      ctx.beginPath();
+      ctx.moveTo(SIZE * 0.5 - 155, 340);
+      ctx.quadraticCurveTo(SIZE * 0.5 - 175, 488, SIZE * 0.5, 496);
+      ctx.quadraticCurveTo(SIZE * 0.5 + 175, 488, SIZE * 0.5 + 155, 340);
+      ctx.quadraticCurveTo(SIZE * 0.5 + 88, 365, SIZE * 0.5, 362);
+      ctx.quadraticCurveTo(SIZE * 0.5 - 88, 365, SIZE * 0.5 - 155, 340);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Cute minimal anime nose hint (ZERO chunky 3D cube nose!)
     ctx.save();
@@ -376,6 +395,21 @@ export function createRobloxFace(
 
     // Silky-smooth animated lip-sync mouth!
     drawMouth(ctx, SIZE * 0.5, 366, style, state.lip, state.mood);
+
+    // Optional clean mustache hugging upper lip cleanly above open mouth
+    if (style.mustacheColor) {
+      ctx.save();
+      ctx.fillStyle = style.mustacheColor;
+      ctx.beginPath();
+      ctx.moveTo(SIZE * 0.5 - 88, 344);
+      ctx.quadraticCurveTo(SIZE * 0.5 - 42, 314, SIZE * 0.5, 326);
+      ctx.quadraticCurveTo(SIZE * 0.5 + 42, 314, SIZE * 0.5 + 88, 344);
+      ctx.quadraticCurveTo(SIZE * 0.5 + 42, 352, SIZE * 0.5, 338);
+      ctx.quadraticCurveTo(SIZE * 0.5 - 42, 352, SIZE * 0.5 - 88, 344);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
 
     texture.needsUpdate = true;
   };

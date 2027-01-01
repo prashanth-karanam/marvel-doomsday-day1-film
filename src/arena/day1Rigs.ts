@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { LipShape } from './lipSync';
-import { buildSculptedHair } from './hairBuilder';
+import { buildAnimeHair } from './animeHair';
+import { createRobloxFace, type RobloxFaceController } from './robloxFace';
 import { makeBeveledBox, type SharedGeometries } from './geometries';
 
 export interface FaceRig {
@@ -56,6 +57,7 @@ export interface VictorDay1Rig {
   coatFlaps: CoatFlaps;
   silkSegs: THREE.Group[];
   face: FaceRig;
+  robloxFace: RobloxFaceController;
   chalkStub: THREE.Group;
   pocketWatch: THREE.Group;
   watchLidPivot: THREE.Group;
@@ -83,6 +85,7 @@ export interface BorisDay1Rig {
   lKnee: THREE.Group;
   coatFlaps: CoatFlaps;
   face: FaceRig;
+  robloxFace: RobloxFaceController;
   mugHandAnchor: THREE.Object3D;
   bundleAnchor: THREE.Object3D;
   dispose: () => void;
@@ -272,6 +275,11 @@ export function buildArticulatedMouth(
  * Applies deterministic syllable/phoneme lip shape to any FaceRig.
  */
 export function applyFaceLipSync(face: FaceRig, lip: LipShape): void {
+  // Never re-enable hidden 3D mouth cavity on characters upgraded to 2D anime robloxFace!
+  if (!face.upperLip.visible) {
+    face.mouthCavity.visible = false;
+    return;
+  }
   const open = THREE.MathUtils.clamp(lip.jawOpen, 0, 1);
   const spread = THREE.MathUtils.clamp(lip.lipSpread, -1, 1);
   const round = THREE.MathUtils.clamp(lip.lipRound, 0, 1);
@@ -420,40 +428,48 @@ export function buildVictorDay1Rig(geo: SharedGeometries): VictorDay1Rig {
 
   // Sculpted exposed face & jaw
   addMesh(head, geo.headCore, skinMat, 0, 0, 0, 0, 0, 0, 0.92, 1.0, 0.96);
-  const noseGeo = tracker.trackGeo(makeBeveledBox(0.14, 0.28, 0.18, 0.04, 0.02));
-  addMesh(head, noseGeo, skinMat, 0.02, -0.05, 0.52, 0.16);
   const earGeo = tracker.trackGeo(makeBeveledBox(0.1, 0.26, 0.16, 0.04, 0.015));
   addMesh(head, earGeo, skinMat, -0.5, -0.02, -0.02);
   addMesh(head, earGeo, skinMat, 0.5, -0.02, -0.02);
 
-  // Sculpted beveled-box hair matched exactly to headCore (zero bald corner clipping!)
-  buildSculptedHair(head, tracker, 'victor', '#1b1817', 0.92, 1.0, 0.96);
+  // Lush layered anime-Roblox raven hair (zero boxy helmet!)
+  buildAnimeHair(head, tracker, 'victor', 0.92, 1.0, 0.96);
 
-  // Natural non-emissive recessed eyes & lids
+  // Keep dummy FaceRig hidden cleanly + mount ultra-crisp 2D anime-Roblox face UNDER the white linen bandage!
   const eyes = buildNaturalEyePair(head, tracker, '#3b4e5e', skinMat, 0.06, 0.48);
-
-  // Exposed right brow (-X)
   const exposedBrow = new THREE.Group();
   exposedBrow.position.set(-0.205, 0.22, 0.51);
   head.add(exposedBrow);
-  const browGeo = tracker.trackGeo(makeBeveledBox(0.26, 0.06, 0.08, 0.02, 0.01));
-  addMesh(exposedBrow, browGeo, browMat, 0, 0, 0, 0, 0, -0.06);
-
-  // Articulated jaw + upper/lower lips + inner mouth cavity for real speech lip-sync
   const mouth = buildArticulatedMouth(head, tracker, '#8f6257', -0.27, 0.495, 0.28);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  mouth.upperLip.visible = false; mouth.lowerLip.visible = false; mouth.mouthCavity.visible = false;
+  const robloxFace = createRobloxFace(head, {
+    skin: '#e5cdb9',
+    irisTop: '#263a47',
+    irisBottom: '#4e7880',
+    eyeAccent: '#94b8ad',
+    browColor: '#1b1817',
+    blushAlpha: 0.08,
+    eyeScale: 0.98,
+    lashThickness: 14,
+    lipTint: '#592c2d',
+    noseStyle: 'tinyLine',
+  }, 0.90, 0.94, 0.495, -0.02);
 
   // Multi-strip white linen half-face bandage wrap (snug contour on left cheek/jaw/brow/temple, +X side)
-  const linenStripGeo = tracker.trackGeo(makeBeveledBox(0.52, 0.22, 0.58, 0.04, 0.018));
-  const linenBandDiag = tracker.trackGeo(makeBeveledBox(0.58, 0.18, 0.14, 0.035, 0.015));
-  const linenWrapBack = tracker.trackGeo(makeBeveledBox(0.99, 0.16, 1.0, 0.04, 0.018));
-  // Lower cheek & jaw wrap
-  addMesh(head, linenStripGeo, linenMat, 0.26, -0.18, 0.24, 0.04, 0.18, -0.06);
+  const linenStripGeo = tracker.trackGeo(makeBeveledBox(0.46, 0.20, 0.54, 0.04, 0.018));
+  const linenBandDiag = tracker.trackGeo(makeBeveledBox(0.50, 0.16, 0.12, 0.035, 0.015));
+  const linenWrapBack = tracker.trackGeo(makeBeveledBox(0.99, 0.14, 1.0, 0.04, 0.018));
+  // Lower cheek & jaw wrap (clears left side of 2D mouth cleanly!)
+  addMesh(head, linenStripGeo, linenMat, 0.30, -0.18, 0.26, 0.04, 0.18, -0.06);
   // Subtle stained/worn edge strip
-  addMesh(head, linenBandDiag, linenWearMat, 0.27, -0.08, 0.47, 0.06, 0.22, 0.16);
-  // Snug temple/crown wrap (kept flush inside skull width so it never pokes out behind ears)
-  addMesh(head, linenWrapBack, linenMat, 0.02, 0.25, -0.01, 0.04, 0, 0.06, 0.96, 0.88, 0.96);
+  addMesh(head, linenBandDiag, linenWearMat, 0.31, -0.08, 0.48, 0.06, 0.22, 0.16);
+  // Snug temple/crown wrap
+  addMesh(head, linenWrapBack, linenMat, 0.02, 0.26, -0.01, 0.04, 0, 0.06, 0.96, 0.88, 0.96);
   // Cheek diagonal crossing bridge over left brow
-  addMesh(head, linenBandDiag, linenMat, 0.28, 0.14, 0.44, -0.04, 0.28, 0.24);
+  addMesh(head, linenBandDiag, linenMat, 0.30, 0.14, 0.46, -0.04, 0.28, 0.24);
   // Loose tucked linen end behind left ear
   const tuckGeo = tracker.trackGeo(makeBeveledBox(0.14, 0.28, 0.05, 0.02, 0.01));
   addMesh(head, tuckGeo, linenMat, 0.44, 0.04, -0.34, 0.12, 0.35, -0.12);
@@ -587,10 +603,11 @@ export function buildVictorDay1Rig(geo: SharedGeometries): VictorDay1Rig {
     coatFlaps,
     silkSegs,
     face,
+    robloxFace,
     chalkStub,
     pocketWatch,
     watchLidPivot,
-    dispose: () => tracker.dispose(),
+    dispose: () => { robloxFace.dispose(); tracker.dispose(); },
   };
 }
 
@@ -659,38 +676,42 @@ export function buildBorisDay1Rig(geo: SharedGeometries): BorisDay1Rig {
 
   // Wider weathered face
   addMesh(head, geo.headCore, skinMat, 0, 0, 0, 0, 0, 0, 1.02, 0.98, 1.0);
-  const noseGeo = tracker.trackGeo(makeBeveledBox(0.18, 0.28, 0.22, 0.05, 0.02));
-  addMesh(head, noseGeo, skinMat, 0, -0.04, 0.55, 0.18);
   const earGeo = tracker.trackGeo(makeBeveledBox(0.11, 0.26, 0.16, 0.04, 0.015));
   addMesh(head, earGeo, skinMat, -0.55, -0.02, -0.02);
   addMesh(head, earGeo, skinMat, 0.55, -0.02, -0.02);
 
-  // Sculpted receding graying smith hair matched cleanly to headCore
-  buildSculptedHair(head, tracker, 'boris', '#787773', 1.02, 0.98, 1.0);
+  // Receding weathered silver-gray smith hair (layered animeHair!)
+  buildAnimeHair(head, tracker, 'boris', 1.02, 0.98, 1.0);
 
-  // Sculpted graying beard & mustache
-  const beardGeo = tracker.trackGeo(makeBeveledBox(0.92, 0.56, 0.42, 0.14, 0.05));
-  addMesh(head, beardGeo, grayBeardMat, 0, -0.34, 0.4, 0.14);
-  const stacheGeo = tracker.trackGeo(makeBeveledBox(0.54, 0.14, 0.16, 0.04, 0.02));
-  addMesh(head, stacheGeo, grayBeardMat, 0, -0.2, 0.56);
-
-  // Natural non-emissive eyes & lids
   const eyes = buildNaturalEyePair(head, tracker, '#4e554d', skinMat, 0.06, 0.51);
-
-  // Bushy graying brows
-  const browGeo = tracker.trackGeo(makeBeveledBox(0.28, 0.085, 0.09, 0.025, 0.01));
   const exposedBrow = new THREE.Group();
   exposedBrow.position.set(-0.21, 0.22, 0.54);
-  addMesh(exposedBrow, browGeo, grayHairMat, 0, 0, 0, 0, 0, -0.05);
   head.add(exposedBrow);
-
   const otherBrow = new THREE.Group();
   otherBrow.position.set(0.21, 0.22, 0.54);
-  addMesh(otherBrow, browGeo, grayHairMat, 0, 0, 0, 0, 0, 0.05);
   head.add(otherBrow);
-
-  // Articulated mouth hidden subtly behind graying beard & mustache
   const borisMouth = buildArticulatedMouth(head, tracker, '#7b5247', -0.26, 0.54, 0.26);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  borisMouth.upperLip.visible = false; borisMouth.lowerLip.visible = false; borisMouth.mouthCavity.visible = false;
+
+  // Crisp 2D anime-Roblox face WITH neatly painted graying mustache & beard (ZERO lip clipping!)
+  const robloxFace = createRobloxFace(head, {
+    skin: '#d9b99c',
+    irisTop: '#3e3d35',
+    irisBottom: '#6f6c5a',
+    eyeAccent: '#a9a28c',
+    browColor: '#6d6b66',
+    browThickness: 18,
+    blushAlpha: 0.09,
+    eyeScale: 0.92,
+    lashThickness: 13,
+    lipTint: '#59332b',
+    noseStyle: 'dot',
+    beardColor: '#767570',
+    mustacheColor: '#8d8b85',
+  }, 1.02, 0.96, 0.518, -0.02);
 
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.26, 0.62);
@@ -772,8 +793,9 @@ export function buildBorisDay1Rig(geo: SharedGeometries): BorisDay1Rig {
     lKnee: leftLeg.knee,
     coatFlaps,
     face,
+    robloxFace,
     mugHandAnchor,
     bundleAnchor,
-    dispose: () => tracker.dispose(),
+    dispose: () => { robloxFace.dispose(); tracker.dispose(); },
   };
 }
