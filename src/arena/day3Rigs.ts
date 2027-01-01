@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { makeBeveledBox, type SharedGeometries } from './geometries';
 import { buildArticulatedMouth, type FaceRig } from './day1Rigs';
-import { buildSculptedHair } from './hairBuilder';
+import { buildAnimeHair } from './animeHair';
+import { createRobloxFace, type RobloxFaceController } from './robloxFace';
 import type { TextureBundle } from './textures';
 
 export interface Seq3CastRig {
@@ -23,6 +24,7 @@ export interface Seq3CastRig {
   lKnee: THREE.Group;
   cloakFlaps: THREE.Group[];
   face: FaceRig;
+  robloxFace: RobloxFaceController;
   keycardProp?: THREE.Group;
   logsProp?: THREE.Group;
   dispose: () => void;
@@ -175,14 +177,29 @@ export function buildLokiWardenRig(geo: SharedGeometries, baseTex: TextureBundle
   headPivot.add(head);
 
   add(head, geo.headCore, skinMat, 0, 0, 0, 0, 0, 0, 0.9, 1.04, 0.93);
-  add(head, tr.trackGeo(makeBeveledBox(0.12, 0.26, 0.17, 0.04, 0.015)), skinMat, 0, -0.04, 0.49, 0.16);
-  // Swept-back dark raven warden hair (full beveled coverage!)
-  buildSculptedHair(head, tr, 'victor', '#151414', 0.9, 1.04, 0.93);
-  // Longer shoulder-skimming back strands unique to Loki
-  add(head, tr.trackGeo(makeBeveledBox(0.98, 0.46, 0.24, 0.08, 0.03)), hairMat, 0, -0.44, -0.46, 0.14);
+  // Lush layered spiky anime-Roblox raven hair locks catching golden Yggdrasil rim light!
+  buildAnimeHair(head, tr, 'loki', 0.9, 1.04, 0.93);
 
+  // Clean invisible dummy FaceRig handles so App.tsx/lipSync stay unified + ultra-crisp 2D Roblox anime face!
   const eyes = buildNaturalEyes(head, tr, skinMat, hairMat, '#3e6e58', 0.19, 0.06, 0.46);
   const mouth = buildArticulatedMouth(head, tr, '#9e6860', -0.27, 0.48, 0.26);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  eyes.exposedBrow.visible = false; eyes.otherBrow.visible = false;
+  mouth.upperLip.visible = false; mouth.lowerLip.visible = false; mouth.mouthCavity.visible = false;
+  const robloxFace = createRobloxFace(head, {
+    skin: '#e6cfc0',
+    irisTop: '#234a3a',
+    irisBottom: '#439c73',
+    eyeAccent: '#c4a852',
+    browColor: '#161a1f',
+    blushAlpha: 0.11,
+    eyeScale: 1.02,
+    lashThickness: 15,
+    lipTint: '#4d2228',
+    noseStyle: 'dot',
+  }, 0.88, 0.96, 0.485, -0.02);
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.27, 0.56);
   head.add(mouthAnchor);
@@ -232,8 +249,9 @@ export function buildLokiWardenRig(geo: SharedGeometries, baseTex: TextureBundle
     rHip: rL.hip, rKnee: rL.knee, lHip: lL.hip, lKnee: lL.knee,
     cloakFlaps: [capePivot, frontL, frontR],
     face: { ...eyes, ...mouth, mouthAnchor },
+    robloxFace,
     keycardProp,
-    dispose: () => tr.dispose(),
+    dispose: () => { robloxFace.dispose(); tr.dispose(); },
   };
 }
 
@@ -281,11 +299,27 @@ export function buildStevePorchRig(geo: SharedGeometries): Seq3CastRig {
   headPivot.add(head);
 
   add(head, geo.headCore, skinMat, 0, 0, 0, 0, 0, 0, 0.96, 1.0, 0.96);
-  add(head, tr.trackGeo(makeBeveledBox(0.14, 0.24, 0.18, 0.04, 0.02)), skinMat, 0, -0.04, 0.5, 0.14);
-  buildSculptedHair(head, tr, 'reed', '#8c6d46', 0.96, 1.0, 0.96, '#b5b1a6');
+  buildAnimeHair(head, tr, 'steve', 0.96, 1.0, 0.96);
 
   const eyes = buildNaturalEyes(head, tr, skinMat, hairMat, '#4a77a3', 0.2, 0.06, 0.475);
   const mouth = buildArticulatedMouth(head, tr, '#9e685c', -0.27, 0.495, 0.27);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  eyes.exposedBrow.visible = false; eyes.otherBrow.visible = false;
+  mouth.upperLip.visible = false; mouth.lowerLip.visible = false; mouth.mouthCavity.visible = false;
+  const robloxFace = createRobloxFace(head, {
+    skin: '#e1bc9c',
+    irisTop: '#294c70',
+    irisBottom: '#4e8cc7',
+    eyeAccent: '#91c4ea',
+    browColor: '#695035',
+    blushAlpha: 0.1,
+    eyeScale: 0.96,
+    lashThickness: 13,
+    lipTint: '#5b2a2a',
+    noseStyle: 'tinyLine',
+  }, 0.94, 0.94, 0.502, -0.02);
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.27, 0.58);
   head.add(mouthAnchor);
@@ -339,8 +373,9 @@ export function buildStevePorchRig(geo: SharedGeometries): Seq3CastRig {
     rHip: rL.hip, rKnee: rL.knee, lHip: lL.hip, lKnee: lL.knee,
     cloakFlaps: [],
     face: { ...eyes, ...mouth, mouthAnchor },
+    robloxFace,
     logsProp,
-    dispose: () => tr.dispose(),
+    dispose: () => { robloxFace.dispose(); tr.dispose(); },
   };
 }
 
@@ -378,23 +413,27 @@ export function buildPeggyPorchRig(geo: SharedGeometries): Seq3CastRig {
   head.position.set(0, 0.48, 0);
   headPivot.add(head);
   add(head, geo.headCore, skinMat, 0, 0, 0, 0, 0, 0, 0.88, 0.95, 0.9);
-  // Bespoke 1940s curled brunette bob (distinct from Sue's ponytail)
-  const peggyHairDark = tr.mat({ color: '#2b1911', roughness: 0.82 });
-  const ph = new THREE.Group();
-  ph.scale.set(0.88, 0.95, 0.9);
-  head.add(ph);
-  add(ph, tr.trackGeo(makeBeveledBox(1.16, 0.36, 1.12, 0.14, 0.05)), hairMat, 0, 0.42, -0.02);
-  add(ph, tr.trackGeo(makeBeveledBox(1.18, 0.72, 0.34, 0.12, 0.04)), peggyHairDark, 0, 0.06, -0.44);
-  // Soft rounded vintage side curls framing jaw
-  const curlG = tr.trackGeo(makeBeveledBox(0.24, 0.62, 0.62, 0.1, 0.03));
-  add(ph, curlG, hairMat, -0.52, -0.02, -0.08, 0, 0, 0.06);
-  add(ph, curlG, hairMat, 0.52, -0.02, -0.08, 0, 0, -0.06);
-  // Classic victory-roll front sweep
-  add(ph, tr.trackGeo(makeBeveledBox(0.68, 0.22, 0.28, 0.09, 0.03)), hairMat, -0.18, 0.48, 0.42, 0.08, 0.08, 0.16);
-  add(ph, tr.trackGeo(makeBeveledBox(0.46, 0.18, 0.24, 0.08, 0.025)), peggyHairDark, 0.28, 0.46, 0.4, 0.08, -0.08, -0.12);
+  buildAnimeHair(head, tr, 'peggy', 0.88, 0.95, 0.9);
 
   const eyes = buildNaturalEyes(head, tr, skinMat, hairMat, '#4a3525', 0.18, 0.06, 0.45);
   const mouth = buildArticulatedMouth(head, tr, '#a84f4a', -0.24, 0.46, 0.22);
+  eyes.rEye.visible = false; eyes.lEye.visible = false;
+  eyes.rUpperLid.visible = false; eyes.lUpperLid.visible = false;
+  eyes.rLowerLid.visible = false; eyes.lLowerLid.visible = false;
+  eyes.exposedBrow.visible = false; eyes.otherBrow.visible = false;
+  mouth.upperLip.visible = false; mouth.lowerLip.visible = false; mouth.mouthCavity.visible = false;
+  const robloxFace = createRobloxFace(head, {
+    skin: '#e6c6ac',
+    irisTop: '#3c2519',
+    irisBottom: '#784c34',
+    eyeAccent: '#c48d62',
+    browColor: '#362015',
+    blushAlpha: 0.2,
+    eyeScale: 1.04,
+    lashThickness: 16,
+    lipTint: '#7a2b34',
+    noseStyle: 'dot',
+  }, 0.86, 0.9, 0.47, -0.02);
   const mouthAnchor = new THREE.Object3D();
   mouthAnchor.position.set(0, -0.24, 0.52);
   head.add(mouthAnchor);
@@ -417,6 +456,7 @@ export function buildPeggyPorchRig(geo: SharedGeometries): Seq3CastRig {
     rHip: new THREE.Group(), rKnee: new THREE.Group(), lHip: new THREE.Group(), lKnee: new THREE.Group(),
     cloakFlaps: [],
     face: { ...eyes, ...mouth, mouthAnchor },
-    dispose: () => tr.dispose(),
+    robloxFace,
+    dispose: () => { robloxFace.dispose(); tr.dispose(); },
   };
 }

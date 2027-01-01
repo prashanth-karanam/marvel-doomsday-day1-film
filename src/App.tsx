@@ -357,9 +357,33 @@ export default function App() {
         lipState.loki = dampLip(lipState.loki, beat.lokiLip, dt, 15);
         lipState.steve = dampLip(lipState.steve, beat.steveLip, dt, 15);
         lipState.peggy = dampLip(lipState.peggy, beat.peggyLip, dt, 15);
-        applyFaceLipSync(cast3.loki.face, lipState.loki);
-        applyFaceLipSync(cast3.steve.face, lipState.steve);
-        applyFaceLipSync(cast3.peggy.face, lipState.peggy);
+        const blinkAt = (seed: number) => {
+          const p = (t + seed) % 4.1;
+          return p > 3.88 ? Math.sin(((p - 3.88) / 0.22) * Math.PI) : 0;
+        };
+        cast3.loki.robloxFace.update({
+          lip: lipState.loki,
+          blink: blinkAt(0.4),
+          mood: t >= 102.6 ? 'grief' : t >= 48.0 ? 'guarded' : 'weary',
+          lookX: Math.sin(t * 0.4) * 0.12,
+          lookY: t < 14.5 ? 0.08 : -0.05,
+          shadowTop: beat.lokiShadowTop,
+          eyeGlow: beat.lokiEyeGlow,
+        });
+        cast3.steve.robloxFace.update({
+          lip: lipState.steve,
+          blink: blinkAt(1.8),
+          mood: t < 45.0 ? 'warm' : 'guarded',
+          lookX: 0,
+          lookY: 0,
+        });
+        cast3.peggy.robloxFace.update({
+          lip: lipState.peggy,
+          blink: blinkAt(3.1),
+          mood: 'warm',
+          lookX: 0,
+          lookY: 0,
+        });
 
         props3.props.keycardMesh.visible = beat.showStandaloneKeycard;
         sky3.update(t, beat.modeBlend);

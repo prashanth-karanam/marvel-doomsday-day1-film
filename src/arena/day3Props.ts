@@ -265,11 +265,11 @@ export function createDay3Props(
   );
 
   const strandCurveL = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.35, 3.85, -7.8),
-    new THREE.Vector3(-0.22, 2.35, -4.15),
-    new THREE.Vector3(-0.08, 1.48, -1.65),
-    new THREE.Vector3(0.0, 1.38, 0.65),
-    new THREE.Vector3(-0.18, 2.15, 3.65),
+    new THREE.Vector3(-0.48, 3.45, -7.8),
+    new THREE.Vector3(-0.34, 1.88, -4.65),
+    new THREE.Vector3(-1.05, 1.15, -1.65),
+    new THREE.Vector3(-1.35, 1.55, 1.45),
+    new THREE.Vector3(-1.65, 2.85, 4.25),
   ]);
   const earth828Strand = new THREE.Mesh(
     track(new THREE.TubeGeometry(strandCurveL, 38, 0.044, 8, false)),
@@ -280,11 +280,11 @@ export function createDay3Props(
   yggPropsGroup.add(earth828Strand);
 
   const strandCurveR = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.35, 3.92, -7.8),
-    new THREE.Vector3(0.22, 2.38, -4.15),
-    new THREE.Vector3(0.08, 1.5, -1.65),
-    new THREE.Vector3(0.0, 1.38, 0.65),
-    new THREE.Vector3(0.18, 2.18, 3.65),
+    new THREE.Vector3(0.48, 3.52, -7.8),
+    new THREE.Vector3(0.34, 1.9, -4.65),
+    new THREE.Vector3(1.05, 1.18, -1.65),
+    new THREE.Vector3(1.35, 1.58, 1.45),
+    new THREE.Vector3(1.65, 2.88, 4.25),
   ]);
   const doomIronStrand = new THREE.Mesh(
     track(new THREE.TubeGeometry(strandCurveR, 38, 0.044, 8, false)),

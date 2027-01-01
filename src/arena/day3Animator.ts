@@ -21,6 +21,8 @@ export interface Day3BeatState {
   showLoki: boolean;
   showSteve: boolean;
   showPeggy: boolean;
+  lokiShadowTop: number;
+  lokiEyeGlow: number;
   lokiLip: LipShape;
   steveLip: LipShape;
   peggyLip: LipShape;
@@ -121,19 +123,26 @@ interface ShotDef {
  * Standing eye level for 0.42 scale rig: y_ground + 2.04m!
  */
 const SHOTS: ShotDef[] = [
-  // 17a: Grand low-angle Yggdrasil Root-Throne Cathedral scale
+  // 17a: Grand low-angle Yggdrasil Tree Wide — winged golden halo framing tiny lonely Loki cleanly!
   {
-    t0: 0.0, t1: 7.2,
-    pos: [[-3.6, 1.15, -4.4], [-2.2, 1.35, -3.1], [-1.1, 1.48, -1.8]],
-    target: [[0.0, 2.35, 1.4], [0.0, 1.75, 1.25]],
+    t0: 0.0, t1: 5.0,
+    pos: [[-3.4, 1.35, -4.8], [-1.8, 1.52, -3.2]],
+    target: [[0.0, 2.05, 1.4], [0.0, 1.72, 1.25]],
     fov0: 50, fov1: 44, drift: 0.0,
   },
-  // 17b: Face-first intimate close-up on exhausted Loki seated on throne (angled clear of glowing strands!)
+  // 17b: Dramatic Shadow-Eyes Close-Up (inspired by ref frame 00:00:07.4 — luminous emerald-gold eyes!)
   {
-    t0: 7.2, t1: 14.5,
-    pos: [[0.34, 1.76, -0.18], [0.22, 1.74, 0.02]],
-    target: [[0.0, 1.66, 1.25], [0.0, 1.66, 1.25]],
-    fov0: 42, fov1: 38, drift: 0.008,
+    t0: 5.0, t1: 8.2,
+    pos: [[0.14, 1.68, 0.25], [0.06, 1.68, 0.42]],
+    target: [[0.0, 1.68, 1.25], [0.0, 1.68, 1.25]],
+    fov0: 36, fov1: 32, drift: 0.005,
+  },
+  // 17c: Clean Hero Throne Speaking Shot — spiky raven hair, expressive anime eyes & smooth 2D lip-sync!
+  {
+    t0: 8.2, t1: 14.5,
+    pos: [[0.28, 1.74, -0.35], [0.16, 1.70, -0.08]],
+    target: [[0.0, 1.62, 1.25], [0.0, 1.64, 1.25]],
+    fov0: 42, fov1: 38, drift: 0.007,
   },
   // 18a: Macro insert on braided Earth-828 blue strand vs cold iron thread nudging closer
   {
@@ -289,6 +298,8 @@ export function computeDay3State(rawT: number): Day3BeatState {
     : 0;
 
   const cam = sampleCam(t);
+  const lokiShadowTop = t >= 4.8 && t <= 8.4 ? seg(t, 4.8, 5.5) * (1 - seg(t, 7.6, 8.4)) * 0.78 : t >= 102.6 ? seg(t, 102.6, 105.5) * 0.32 : 0.06;
+  const lokiEyeGlow = t >= 4.8 && t <= 8.8 ? seg(t, 4.8, 5.5) * (1 - seg(t, 8.0, 8.8)) * 0.92 : location === 'yggdrasil' ? 0.35 : 0.12;
   return {
     progress: t / DAY3_DURATION,
     time: t,
@@ -307,6 +318,8 @@ export function computeDay3State(rawT: number): Day3BeatState {
     showLoki: t < 111.8,
     showSteve: t >= 29.0 && t < 102.2,
     showPeggy: t >= 94.2 && t <= 99.8,
+    lokiShadowTop,
+    lokiEyeGlow,
     lokiLip,
     steveLip,
     peggyLip,

@@ -388,14 +388,17 @@ export function createDay3World(_maxAniso: number, tex: Day3Textures): Day3World
       })
     );
 
+    // Route gracefully BEHIND and WIDE of Loki's seated throne (x=0, y=1.6, z=1.25) so ZERO stripes slash across his face!
+    const wingSign = spread >= 0 ? 1 : -1;
+    const outerSpread = Math.abs(spread) + 0.85;
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(spread * 1.8, 7.6 + (i % 3) * 0.9, -9.8),
-      new THREE.Vector3(spread * 0.85, 3.6 + (i % 4) * 0.45, -4.4),
-      new THREE.Vector3(spread * 0.16, 1.45 + (i % 2) * 0.25, 0.95),
-      new THREE.Vector3(spread * 0.7, 3.9, 5.8),
+      new THREE.Vector3(spread * 2.1, 8.2 + (i % 3) * 0.85, -10.5),
+      new THREE.Vector3(wingSign * outerSpread * 1.15, 4.4 + (i % 4) * 0.48, -4.6),
+      new THREE.Vector3(wingSign * outerSpread * 0.92, 2.35 + (i % 3) * 0.55, 2.15),
+      new THREE.Vector3(wingSign * outerSpread * 1.55, 4.6 + (i % 2) * 0.9, 6.2),
     ]);
     const tube = new THREE.Mesh(
-      track(new THREE.TubeGeometry(curve, 32, i === 3 || i === 10 ? 0.038 : 0.028, 6, false)),
+      track(new THREE.TubeGeometry(curve, 36, i === 3 || i === 10 ? 0.04 : 0.026, 6, false)),
       mat
     );
     yggdrasilGroup.add(tube);
@@ -405,6 +408,34 @@ export function createDay3World(_maxAniso: number, tex: Day3Textures): Day3World
       baseOpacity: mat.opacity,
     });
   }
+
+  // Soft radial aurora backlit glow behind Loki's throne (zero flat sticker ring edge!)
+  const haloCanvas = document.createElement('canvas');
+  haloCanvas.width = 256; haloCanvas.height = 256;
+  const hctx = haloCanvas.getContext('2d');
+  if (hctx) {
+    const hg = hctx.createRadialGradient(128, 128, 8, 128, 128, 126);
+    hg.addColorStop(0.0, 'rgba(232, 192, 108, 0.52)');
+    hg.addColorStop(0.35, 'rgba(130, 175, 138, 0.26)');
+    hg.addColorStop(0.7, 'rgba(46, 92, 76, 0.10)');
+    hg.addColorStop(1.0, 'rgba(16, 24, 34, 0.0)');
+    hctx.fillStyle = hg;
+    hctx.fillRect(0, 0, 256, 256);
+  }
+  const haloTex = track(new THREE.CanvasTexture(haloCanvas));
+  haloTex.colorSpace = THREE.SRGBColorSpace;
+  const haloGlow = new THREE.Mesh(
+    track(new THREE.PlaneGeometry(7.2, 7.2)),
+    track(new THREE.MeshBasicMaterial({
+      map: haloTex,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }))
+  );
+  haloGlow.position.set(0, 1.95, 2.55);
+  yggdrasilGroup.add(haloGlow);
 
   // Soft low cathedral mist veil beneath the dais (no blinding neon green!)
   const mistRingMat = track(
