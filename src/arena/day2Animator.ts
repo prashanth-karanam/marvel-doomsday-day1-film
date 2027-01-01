@@ -42,7 +42,7 @@ const LINES: SpokenLine[] = [
   { speaker: 'REED', t0: 21.2, t1: 25.0, text: 'It’s just atmospheric drift, Sue. Give me until tonight.' },
   { speaker: 'BEN', t0: 28.0, t1: 31.6, text: 'Easy, kid — steady hands. Too tall and gravity wins.' },
   { speaker: 'JOHNNY', t0: 32.0, t1: 35.6, text: 'Relax, Ben, the kid builds straighter than Reed’s parking math.' },
-  { speaker: 'FRANKLIN', t0: 36.2, t1: 38.6, text: 'Look, Uncle Ben! Two houses!' },
+  { speaker: 'FRANKLIN', t0: 36.0, t1: 38.8, text: 'Look, Uncle Ben! Two houses!' },
   { speaker: 'BEN', t0: 45.2, t1: 48.0, text: '…Funny quiet out there today, huh, Flame-On?' },
   { speaker: 'JOHNNY', t0: 48.6, t1: 51.8, text: 'Yeah. My engines never stall like that.' },
   { speaker: 'SUE', t0: 54.0, t1: 57.6, text: 'Franklin… stay right here with me for a minute.' },
@@ -121,16 +121,16 @@ const SHOTS: ShotDef[] = [
     target: [[3.15, 1.52, -1.85], [3.18, 1.52, -1.85]],
     fov0: 52, fov1: 46, drift: 0.008,
   },
-  // Scene 12a: Warm sunlit living room — Ben's rocky face + "4", Franklin's round kid face & Johnny (clear above table rim!)
+  // Scene 12a: Warm sunlit living room — HOLD cleanly past Franklin's full line (38.8s) so convo is NEVER cut off!
   {
-    t0: 26.0, t1: 37.5,
+    t0: 26.0, t1: 39.4,
     pos: [[-0.08, 1.82, 1.92], [-0.45, 1.72, 1.52]],
     target: [[-1.85, 1.24, -0.95], [-1.92, 1.18, -1.05]],
     fov0: 54, fov1: 50, drift: 0.008,
   },
   // Scene 12b: RAJAMOULI DRAMATIC IRONY — sunlit north window shadow bending backward on floor!
   {
-    t0: 37.5, t1: 43.0,
+    t0: 39.4, t1: 43.2,
     pos: [[-0.35, 2.65, -0.45], [-0.55, 2.35, -0.95]],
     target: [[-1.95, 0.05, -2.75], [-1.95, 0.05, -3.1]],
     fov0: 46, fov1: 42, drift: 0.0,

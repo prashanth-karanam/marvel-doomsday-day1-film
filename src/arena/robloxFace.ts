@@ -19,6 +19,10 @@ export interface RobloxFaceStyle {
   mustacheColor?: string;
   beardColor?: string;
   noScleraShadow?: boolean;
+  /** 'sharp' = mature gritty hero/villain eyes, 'almond' = refined adult woman, 'child' = wide cute kid eyes */
+  eyeShape?: 'sharp' | 'almond' | 'child';
+  /** 0..1 subtle tired/battle-hardened under-eye shadow crease */
+  gritLine?: number;
 }
 
 export interface RobloxFaceState {
@@ -85,26 +89,42 @@ function drawEye(
   }
 
   const curH = h * (0.18 + 0.82 * eyeOpen);
+  const shape = style.eyeShape ?? 'sharp';
+  const isSharp = shape === 'sharp';
+  const isAlmond = shape === 'almond';
 
-  // Clip eye sclera interior smoothly
+  // Clip eye sclera interior — SHARP flat-cut intense hero eyes vs refined almond vs wide child!
   ctx.save();
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 4, w * 0.49, curH * 0.5, 0, 0, Math.PI * 2);
+  if (isSharp) {
+    const shH = curH * 0.62;
+    const tiltIn = side * 6;
+    ctx.moveTo(cx - w * 0.50, cy + 2 - shH * 0.30 + (side === -1 ? -4 : tiltIn));
+    ctx.quadraticCurveTo(cx, cy - shH * 0.68, cx + w * 0.50, cy + 2 - shH * 0.30 + (side === 1 ? -4 : -tiltIn));
+    ctx.lineTo(cx + w * 0.46, cy + shH * 0.48);
+    ctx.quadraticCurveTo(cx, cy + shH * 0.66, cx - w * 0.46, cy + shH * 0.48);
+    ctx.closePath();
+  } else if (isAlmond) {
+    const alH = curH * 0.78;
+    ctx.ellipse(cx, cy + 4, w * 0.48, alH * 0.5, 0, 0, Math.PI * 2);
+  } else {
+    ctx.ellipse(cx, cy + 4, w * 0.49, curH * 0.5, 0, 0, Math.PI * 2);
+  }
   ctx.clip();
 
-  // Warm clean porcelain sclera with delicate upper shadow tint
+  // Clean sclera with deeper upper shadow cast by strong brow ridge
   const scGrad = ctx.createLinearGradient(cx, cy - curH * 0.5, cx, cy + curH * 0.5);
-  scGrad.addColorStop(0, '#cfd4df');
-  scGrad.addColorStop(0.28, '#f6f7fa');
+  scGrad.addColorStop(0, isSharp ? '#aab2be' : '#cfd4df');
+  scGrad.addColorStop(0.32, isSharp ? '#eaecef' : '#f6f7fa');
   scGrad.addColorStop(1, '#ffffff');
   ctx.fillStyle = scGrad;
-  ctx.fillRect(cx - w * 0.55, cy - curH * 0.6, w * 1.1, curH * 1.2);
+  ctx.fillRect(cx - w * 0.58, cy - curH * 0.65, w * 1.16, curH * 1.3);
 
-  // Expressive oversized gradient iris
+  // Focused smaller iris for mature warriors, larger warm iris for child!
   const ix = cx + lookX;
-  const iy = cy + 6 + lookY;
-  const iw = w * 0.34;
-  const ih = h * 0.41;
+  const iy = cy + (isSharp ? 2 : 6) + lookY;
+  const iw = w * (isSharp ? 0.23 : isAlmond ? 0.29 : 0.34);
+  const ih = h * (isSharp ? 0.27 : isAlmond ? 0.34 : 0.41);
 
   const irisGrad = ctx.createLinearGradient(ix, iy - ih, ix, iy + ih);
   irisGrad.addColorStop(0, style.irisTop);
@@ -116,55 +136,82 @@ function drawEye(
   ctx.fillStyle = irisGrad;
   ctx.fill();
 
-  // Dark upper iris depth rim
-  ctx.strokeStyle = 'rgba(12, 16, 20, 0.72)';
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(10, 14, 18, 0.8)';
+  ctx.lineWidth = isSharp ? 3.5 : 4;
   ctx.stroke();
 
-  // Soft lower crescent luminescence inside iris (gives that magical anime watchability!)
-  const lumGrad = ctx.createRadialGradient(ix, iy + ih * 0.36, 2, ix, iy + ih * 0.34, iw * 0.9);
-  lumGrad.addColorStop(0, glow > 0.1 ? `rgba(255, 240, 175, ${0.42 + glow * 0.45})` : 'rgba(220, 255, 232, 0.38)');
-  lumGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.fillStyle = lumGrad;
-  ctx.beginPath();
-  ctx.ellipse(ix, iy + ih * 0.2, iw * 0.85, ih * 0.55, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (!isSharp || glow > 0.25) {
+    const lumGrad = ctx.createRadialGradient(ix, iy + ih * 0.36, 2, ix, iy + ih * 0.34, iw * 0.9);
+    lumGrad.addColorStop(0, glow > 0.1 ? `rgba(255, 240, 175, ${0.38 + glow * 0.48})` : 'rgba(220, 248, 232, 0.26)');
+    lumGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = lumGrad;
+    ctx.beginPath();
+    ctx.ellipse(ix, iy + ih * 0.2, iw * 0.82, ih * 0.52, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  // Crisp deep pupil
+  // Deep sharp pupil
   ctx.beginPath();
-  ctx.ellipse(ix, iy + 2, iw * 0.44, ih * 0.48, 0, 0, Math.PI * 2);
+  ctx.ellipse(ix, iy + 1, iw * (isSharp ? 0.42 : 0.44), ih * (isSharp ? 0.44 : 0.48), 0, 0, Math.PI * 2);
   ctx.fillStyle = glow > 0.5 ? '#07120e' : '#0b0e14';
   ctx.fill();
 
-  // Glossy dual anime specular catchlights (THE secret to cute watchable eyes!)
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(ix - iw * 0.32, iy - ih * 0.34, iw * 0.26, ih * 0.22, -0.35, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(ix + iw * 0.28, iy + ih * 0.26, iw * 0.13, 0, Math.PI * 2);
-  ctx.fill();
+  // Single crisp realistic glint for mature eyes; adorable dual bubbles ONLY for 'child'!
+  ctx.fillStyle = isSharp ? 'rgba(255, 255, 255, 0.78)' : '#ffffff';
+  if (isSharp) {
+    ctx.beginPath();
+    ctx.arc(ix - iw * 0.30, iy - ih * 0.28, iw * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(ix - iw * 0.32, iy - ih * 0.34, iw * 0.24, ih * 0.2, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    if (shape === 'child') {
+      ctx.beginPath();
+      ctx.arc(ix + iw * 0.28, iy + ih * 0.26, iw * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
   ctx.restore();
 
-  // Bold sculpted upper anime lash curve tapering gracefully outward
-  const lashW = style.lashThickness ?? 15;
+  // Bold sculpted upper lid — FLAT & INTENSE for 'sharp', graceful curve for 'almond'/'child'
+  const lashW = style.lashThickness ?? (isSharp ? 13 : 15);
   ctx.save();
   ctx.strokeStyle = '#121218';
   ctx.lineWidth = lashW;
-  ctx.lineCap = 'round';
+  ctx.lineCap = isSharp ? 'butt' : 'round';
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.48, cy + 4 - curH * 0.08 + (side === -1 ? -2 : 4));
-  ctx.quadraticCurveTo(cx, cy - curH * 0.58, cx + w * 0.49, cy + 4 - curH * 0.08 + (side === 1 ? -2 : 4));
+  if (isSharp) {
+    const shH = curH * 0.62;
+    const tiltIn = side * 6;
+    ctx.moveTo(cx - w * 0.52, cy + 2 - shH * 0.30 + (side === -1 ? -4 : tiltIn));
+    ctx.quadraticCurveTo(cx, cy - shH * 0.68, cx + w * 0.52, cy + 2 - shH * 0.30 + (side === 1 ? -4 : -tiltIn));
+  } else {
+    const useH = isAlmond ? curH * 0.78 : curH;
+    ctx.moveTo(cx - w * 0.48, cy + 4 - useH * 0.08 + (side === -1 ? -2 : 4));
+    ctx.quadraticCurveTo(cx, cy - useH * 0.58, cx + w * 0.49, cy + 4 - useH * 0.08 + (side === 1 ? -2 : 4));
+  }
   ctx.stroke();
 
-  // Tiny delicate lower lash hint
-  ctx.strokeStyle = 'rgba(22, 20, 26, 0.55)';
-  ctx.lineWidth = 4;
+  // Lower lid edge + subtle weathered fatigue/grit shadow crease on grown icons!
+  const grit = style.gritLine ?? (isSharp ? 0.42 : 0);
+  ctx.strokeStyle = isSharp ? `rgba(22, 20, 26, ${0.42 + grit * 0.25})` : 'rgba(22, 20, 26, 0.45)';
+  ctx.lineWidth = isSharp ? 4.5 : 3.5;
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.28, cy + curH * 0.5 + 3);
-  ctx.quadraticCurveTo(cx, cy + curH * 0.54 + 6, cx + w * 0.28, cy + curH * 0.5 + 3);
+  const lowY = isSharp ? cy + curH * 0.30 : cy + (isAlmond ? curH * 0.39 : curH * 0.5) + 3;
+  ctx.moveTo(cx - w * 0.34, lowY);
+  ctx.quadraticCurveTo(cx, lowY + (isSharp ? 4 : 6), cx + w * 0.34, lowY);
   ctx.stroke();
+
+  if (grit > 0.1) {
+    ctx.strokeStyle = `rgba(68, 52, 48, ${grit * 0.46})`;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.28, lowY + 13);
+    ctx.quadraticCurveTo(cx, lowY + 18, cx + w * 0.26, lowY + 11);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -339,13 +386,15 @@ export function createRobloxFace(
     drawEye(ctx, SIZE * 0.5 - 102, 232, ew, eh, -1, style, state);
     drawEye(ctx, SIZE * 0.5 + 102, 232, ew, eh, 1, style, state);
 
-    // Expressive painted anime brows responding to mood!
-    const tilt = state.mood === 'grief' ? -0.24 : state.mood === 'weary' ? -0.14 : state.mood === 'guarded' ? 0.16 : state.mood === 'awe' ? -0.06 : 0.0;
-    const raise = state.mood === 'awe' ? -12 : state.mood === 'grief' ? -4 : state.mood === 'guarded' ? 8 : 0;
+    // Strong sculpted brows — tighter & lower above eyes on 'sharp' adult warriors!
+    const isSharpBrow = (style.eyeShape ?? 'sharp') === 'sharp';
+    const baseTilt = isSharpBrow ? 0.08 : 0.0;
+    const tilt = (state.mood === 'grief' ? -0.22 : state.mood === 'weary' ? -0.10 : state.mood === 'guarded' ? 0.18 : state.mood === 'awe' ? -0.06 : 0.0) + baseTilt;
+    const raise = (state.mood === 'awe' ? -10 : state.mood === 'grief' ? -3 : state.mood === 'guarded' ? 8 : 0) + (isSharpBrow ? 22 : 0);
     ctx.save();
     ctx.strokeStyle = style.browColor;
-    ctx.lineWidth = style.browThickness ?? 11;
-    ctx.lineCap = 'round';
+    ctx.lineWidth = style.browThickness ?? (isSharpBrow ? 15 : 11);
+    ctx.lineCap = isSharpBrow ? 'butt' : 'round';
     for (const side of [-1, 1] as const) {
       const bx = SIZE * 0.5 + side * 102;
       const by = 148 + raise;
@@ -353,8 +402,8 @@ export function createRobloxFace(
       ctx.translate(bx, by);
       ctx.rotate(side * -tilt);
       ctx.beginPath();
-      ctx.moveTo(-42, 4);
-      ctx.quadraticCurveTo(0, -7, 42, 6);
+      ctx.moveTo(-46, isSharpBrow ? 2 : 4);
+      ctx.quadraticCurveTo(0, isSharpBrow ? -2 : -7, 46, isSharpBrow ? 2 : 6);
       ctx.stroke();
       ctx.restore();
     }
