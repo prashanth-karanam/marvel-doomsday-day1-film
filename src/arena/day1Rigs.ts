@@ -277,8 +277,8 @@ export function applyFaceLipSync(face: FaceRig, lip: LipShape): void {
   const round = THREE.MathUtils.clamp(lip.lipRound, 0, 1);
   const press = THREE.MathUtils.clamp(lip.lipPress, 0, 1);
 
-  face.jawPivot.rotation.x = open * 0.28;
-  face.lowerLip.position.y = -0.056 - open * 0.034 + press * 0.012;
+  face.jawPivot.rotation.x = open * 0.42;
+  face.lowerLip.position.y = -0.056 - open * 0.058 + press * 0.012;
   face.upperLip.scale.x = 1 + spread * 0.18 - round * 0.2;
   face.lowerLip.scale.x = 1 + spread * 0.16 - round * 0.22;
   face.upperLip.scale.y = 1 + press * 0.28;
@@ -287,8 +287,8 @@ export function applyFaceLipSync(face: FaceRig, lip: LipShape): void {
   const lbz = (face.lowerLip.userData.baseZ as number | undefined) ?? 0.08;
   face.upperLip.position.z = ubz + round * 0.022;
   face.lowerLip.position.z = lbz + round * 0.022;
-  face.mouthCavity.scale.y = Math.max(0.08, open * 1.15 - press * 0.1);
-  face.mouthCavity.visible = open > 0.06;
+  face.mouthCavity.scale.y = Math.max(0.08, open * 1.85 - press * 0.12);
+  face.mouthCavity.visible = open > 0.05;
 }
 
 /**

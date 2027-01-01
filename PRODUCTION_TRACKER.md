@@ -7,9 +7,9 @@
 |---|---|---|---|---|---|---|---|---|
 | **01** | Latveria: The Morning Before | 1–8 | ~10 min | Blocking draft (expand pass queued) | Done (`88fefa6`) | Done (`Victor`, `Boris`) | Built & QA'd | `1m 34s` |
 | **02** | Earth-828: The House That Already Won | 9–16 | ~10 min | Blocking draft (expand pass queued) | Done (`88fefa6`) | Done (`Reed`, `Sue`, `Ben`, `Johnny`, `Franklin`) | Built & QA'd | `1m 18s` |
-| **03** | **The End of Time & The Quiet Porch** | **17–23** | **~10 min** | **FULL draft writing** | **Brief ready (`DAY3_BRIEF.md`)** | **Queued (`Loki`, `Steve`, `Peggy`)** | **Next** | `0m 00s` |
-| 04 | Earth-616: Waiting for Weather | 24–30 | ~10 min | Pending | Pending | Pending | Pending | `0m 00s` |
-| 05 | Earth-10005: Three Billion Quiet Minds | 31–38 | ~10 min | Pending | Pending | Pending | Pending | `0m 00s` |
+| **03** | **The End of Time & The Quiet Porch** | **17–23** | **~10 min** | **FULL draft done (`seq03`)** | **Done (`e4e23bb`)** | **Done (`fa97c1b`: `Loki`, `Steve`, `Peggy`)** | **Built & QA'd** | `1m 52s` |
+| **04** | Earth-616: Waiting for Weather | 24–30 | ~10 min | **FULL draft done (`seq04`)** | Brief ready (`DAY4_BRIEF.md`) | Queued (`Sam`, `Joaquin`, `Strange`, `Ray`) | Pending | `0m 00s` |
+| **05** | Earth-10005: Three Billion Quiet Minds | 31–38 | ~10 min | **FULL draft done (`seq05`)** | Brief ready (`DAY5_BRIEF.md`) | Queued (`Charles`, `Erik`, `Scott`, `Logan`) | Pending | `0m 00s` |
 | 06 | Ghosts of the Accident & Old Radio Lines | 39–45 | ~10 min | Pending | Pending | Pending | Pending | `0m 00s` |
 | 07 | Steve Rogers Steps Off the Map | 46–53 | ~10 min | Pending | Pending | Pending | Pending | `0m 00s` |
 | 08 | Three Worlds Begin to Notice | 54–63 | ~12 min | Pending | Pending | Pending | Pending | `0m 00s` |
@@ -26,6 +26,6 @@
 
 ## Current Totals
 - **Target Feature Runtime:** `~180 min` (`10,800 s`)
-- **Currently Animated & Verified:** `2m 52s` (`172 s` — **`1.59%`** of runtime, **16 / 136 scenes**)
-- **Active Build Target:** **Sequence 3 — Full Feature Script + Yggdrasil Root-Throne + Steve & Peggy's Porch**
+- **Currently Animated & Verified:** `4m 44s` (`284 s` — **`2.63%`** of runtime, **23 / 136 scenes**)
+- **Active Build Target:** **Sequence 4 — Earth-616: Waiting for Weather (Scenes 24–30, `DAY4_BRIEF.md` ready!)**
 - **Tip for real 3-hour pacing:** Keep writing every sequence as a **~8–12 minute full screenplay** first (dialogue, silences, eyelines, room reactions) before animating — and we will later run an expansion pass on Sequences 1–2 (`1m 34s` → `~9–10m` each) once voiceover audio lands!

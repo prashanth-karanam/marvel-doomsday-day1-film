@@ -91,14 +91,14 @@ function buildNaturalEyes(
   const mk = (side: -1 | 1) => {
     const x = side * xSpread;
     const pivot = new THREE.Group();
-    pivot.position.set(x, yOffset, zFront - 0.02);
+    pivot.position.set(x, yOffset, zFront - 0.025);
     head.add(pivot);
-    add(pivot, eyeG, scleraM, 0, 0, 0, 0, 0, 0, 1, 0.92, 0.68);
-    add(pivot, irisG, irisM, 0, 0, 0.064);
-    add(pivot, pupilG, pupilM, 0, 0, 0.068);
-    add(pivot, catchG, catchM, 0.015, 0.015, 0.072);
-    const u = add(head, lidG, skinMat, x, yOffset + 0.068, zFront + 0.012, 0.04, 0, side * -0.04, 1, 0.7, 1);
-    const l = add(head, lidG, skinMat, x, yOffset - 0.064, zFront + 0.01, -0.04, 0, side * 0.03, 0.96, 0.54, 0.85);
+    add(pivot, eyeG, scleraM, 0, 0, 0, 0, 0, 0, 1, 0.92, 0.65);
+    add(pivot, irisG, irisM, 0, 0, 0.062);
+    add(pivot, pupilG, pupilM, 0, 0, 0.066);
+    add(pivot, catchG, catchM, 0.015, 0.015, 0.07);
+    const u = add(head, lidG, skinMat, x, yOffset + 0.072, zFront + 0.016, 0.04, 0, side * -0.04, 1.02, 0.78, 1.1);
+    const l = add(head, lidG, skinMat, x, yOffset - 0.072, zFront + 0.014, -0.04, 0, side * 0.03, 1.0, 0.62, 1.0);
     return { pivot, u, l };
   };
   const rE = mk(-1);
@@ -202,12 +202,12 @@ export function buildLokiWardenRig(geo: SharedGeometries, baseTex: TextureBundle
   const rA = mkArm(-1);
   const lA = mkArm(1);
 
-  // Brass TVA keycard held gently in Loki's right hand during Scene 21
+  // Brass TVA keycard held visibly upright in Loki's outstretched right hand during Scene 21
   const keycardProp = new THREE.Group();
-  keycardProp.position.set(0, -0.82, 0.18);
-  keycardProp.rotation.set(0.35, 0, 0);
+  keycardProp.position.set(0, -0.82, 0.34);
+  keycardProp.rotation.set(-0.22, 0.18, 0.05);
   keycardProp.visible = false;
-  add(keycardProp, tr.trackGeo(makeBeveledBox(0.34, 0.22, 0.03, 0.015, 0.005)), goldMat, 0, 0, 0);
+  add(keycardProp, tr.trackGeo(makeBeveledBox(0.38, 0.25, 0.038, 0.015, 0.005)), goldMat, 0, 0, 0);
   rA.el.add(keycardProp);
 
   const mkLeg = (side: 1 | -1) => {

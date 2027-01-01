@@ -256,12 +256,12 @@ const SHOTS: ShotDef[] = [
     target: [[0.5, -10.2, -34.0], [-2.5, -4.5, -44.0]],
     fov0: 48, fov1: 46, drift: 0.0,
   },
-  // 16. SCENE 8 — "THE UNLIT FORGE": Side-front Rajamouli frame showing Victor's face, speaking lips & bare palm resting on raw iron!
+  // 16. SCENE 8 — "THE UNLIT FORGE": Clean front-3/4 angle showing Victor's face, Boris, speaking lips & bare palm on raw iron!
   {
     t0: 82.8, t1: 94.0,
-    pos: [[-4.1, 1.82, -2.55], [-3.85, 1.76, -2.95], [-3.65, 1.72, -3.15]],
-    target: [[-2.35, 1.62, -3.35], [-2.38, 1.64, -3.45], [-2.4, 1.62, -3.55]],
-    fov0: 46, fov1: 40, drift: 0.008,
+    pos: [[-3.85, 1.86, -4.55], [-3.55, 1.82, -4.35], [-3.35, 1.78, -4.15]],
+    target: [[-2.35, 1.66, -3.25], [-2.32, 1.68, -3.35], [-2.3, 1.68, -3.4]],
+    fov0: 48, fov1: 42, drift: 0.008,
   },
 ];
 

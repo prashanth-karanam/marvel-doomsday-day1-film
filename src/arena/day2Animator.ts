@@ -107,12 +107,12 @@ const SHOTS: ShotDef[] = [
     target: [[0.0, 2.8, -28.0], [0.0, 2.2, -20.0]],
     fov0: 46, fov1: 42, drift: 0.0,
   },
-  // Scene 10: Front-3/4 Reed Richards beside TWIN copper shortwave radio (full face, silver wings, glasses & "4"!)
+  // Scene 10: Front-3/4 Reed Richards facing the TWIN copper shortwave radio (full face, silver wings, glasses & "4"!)
   {
     t0: 6.5, t1: 14.0,
-    pos: [[-3.15, 1.72, -0.05], [-2.95, 1.72, -0.25]],
-    target: [[-3.95, 1.54, -1.9], [-3.85, 1.58, -1.95]],
-    fov0: 54, fov1: 50, drift: 0.008,
+    pos: [[-4.72, 1.74, -0.52], [-4.56, 1.72, -0.78]],
+    target: [[-3.38, 1.62, -1.85], [-3.32, 1.64, -1.85]],
+    fov0: 52, fov1: 48, drift: 0.008,
   },
   // Scene 11: Clean front-side two-shot — Reed & Sue side-by-side (zero overlap, both faces visible!)
   {
@@ -121,12 +121,12 @@ const SHOTS: ShotDef[] = [
     target: [[3.15, 1.52, -1.85], [3.18, 1.52, -1.85]],
     fov0: 52, fov1: 46, drift: 0.008,
   },
-  // Scene 12a: Warm sunlit living room — Ben's rocky face + "4", Franklin's round kid face & Johnny!
+  // Scene 12a: Warm sunlit living room — Ben's rocky face + "4", Franklin's round kid face & Johnny (clear above table rim!)
   {
     t0: 26.0, t1: 37.5,
-    pos: [[-0.05, 1.52, 1.85], [-0.45, 1.42, 1.45]],
-    target: [[-1.95, 1.15, -0.95], [-2.0, 1.05, -1.05]],
-    fov0: 56, fov1: 52, drift: 0.008,
+    pos: [[-0.08, 1.82, 1.92], [-0.45, 1.72, 1.52]],
+    target: [[-1.85, 1.24, -0.95], [-1.92, 1.18, -1.05]],
+    fov0: 54, fov1: 50, drift: 0.008,
   },
   // Scene 12b: RAJAMOULI DRAMATIC IRONY — sunlit north window shadow bending backward on floor!
   {
@@ -301,10 +301,10 @@ export function applyDay2CastPoses(
   cast.johnny.rShoulder.rotation.set(-0.18, 0, -0.1);
   cast.johnny.lShoulder.rotation.set(-0.18, 0, 0.1);
 
-  // Franklin beside wooden block tower -> holding crayon drawing at nightstand (-2.55, 0.54, 3.65)
+  // Franklin beside wooden block tower facing warmly toward Ben/camera -> holding crayon drawing at nightstand (-2.55, 0.54, 3.65)
   const frBed = seg(t, 66.0, 68.2);
   cast.franklin.root.position.set(lerp(-1.55, -2.55, frBed), 0, lerp(-1.25, 2.85, frBed));
-  cast.franklin.root.rotation.set(0, lerp(-Math.PI * 0.52, 0.15, frBed), 0);
+  cast.franklin.root.rotation.set(0, lerp(-0.22, 0.15, frBed), 0);
   applyIdleBreath(cast.franklin, t, 4.2, state.franklinLip, 0.06, frBed > 0.5 ? 0.12 : 0.02, 0.06);
   const laughLift = band(t, 36.2, 36.8, 38.4, 39.2);
   cast.franklin.rShoulder.rotation.set(-0.35 - laughLift * 0.9, 0, -0.08);

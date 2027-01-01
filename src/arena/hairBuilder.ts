@@ -81,24 +81,24 @@ export function buildSculptedHair(
 
   // Character-specific sculpted top silhouettes & front fringe
   if (style === 'victor') {
-    // Swept-back exhausted insomniac volume + slight parted strands over right temple
-    addPart(group, tr.trackGeo(makeBeveledBox(1.06, 0.18, 0.78, 0.08, 0.03)), hairMat, 0, 0.58, -0.06, -0.08);
-    // Clean parted front locks staying comfortably above brow (never hiding eyes or bandage)
-    addPart(group, tr.trackGeo(makeBeveledBox(0.56, 0.18, 0.26, 0.06, 0.025)), hairMat, -0.26, 0.42, 0.45, 0.12, 0.06, 0.10);
-    addPart(group, tr.trackGeo(makeBeveledBox(0.46, 0.16, 0.24, 0.06, 0.025)), darkMat, 0.28, 0.44, 0.42, 0.08, -0.08, -0.08);
+    // Swept-back exhausted insomniac volume + slight parted strands flush against crown
+    addPart(group, tr.trackGeo(makeBeveledBox(1.04, 0.16, 0.78, 0.08, 0.03)), hairMat, 0, 0.57, -0.06, -0.08);
+    // Clean parted front locks tucked smoothly above brow (zero chunky headband look)
+    addPart(group, tr.trackGeo(makeBeveledBox(0.54, 0.13, 0.18, 0.05, 0.02)), hairMat, -0.25, 0.43, 0.40, 0.08, 0.05, 0.08);
+    addPart(group, tr.trackGeo(makeBeveledBox(0.44, 0.12, 0.16, 0.05, 0.02)), darkMat, 0.27, 0.44, 0.39, 0.06, -0.06, -0.07);
   } else if (style === 'boris') {
     // Older receding smith crown + crisp side tufts (intentionally weathered, cleanly sculpted)
     addPart(group, tr.trackGeo(makeBeveledBox(0.96, 0.12, 0.66, 0.06, 0.02)), darkMat, 0, 0.55, -0.18);
   } else if (style === 'reed') {
-    // Sleek brushed-back scientist hair + iconic crisp silver wings at both temples
-    addPart(group, tr.trackGeo(makeBeveledBox(1.08, 0.19, 0.92, 0.09, 0.03)), hairMat, 0, 0.56, -0.04, -0.06);
-    // Neat swept side-part front edge (high enough to show clean forehead & brows)
-    addPart(group, tr.trackGeo(makeBeveledBox(1.04, 0.16, 0.26, 0.06, 0.02)), hairMat, 0.0, 0.45, 0.44, 0.06, 0, -0.04);
+    // Sleek brushed-back scientist hair + subtle flush silver wings at both temples
+    addPart(group, tr.trackGeo(makeBeveledBox(1.08, 0.18, 0.92, 0.09, 0.03)), hairMat, 0, 0.55, -0.04, -0.06);
+    // Neat swept side-part front edge tucked smoothly above forehead & brows
+    addPart(group, tr.trackGeo(makeBeveledBox(1.02, 0.13, 0.18, 0.05, 0.02)), hairMat, 0.0, 0.45, 0.40, 0.05, 0, -0.04);
     if (silverTempleColor) {
-      const silverMat = tr.mat({ color: silverTempleColor, roughness: 0.68, metalness: 0.08 });
-      const sGeo = tr.trackGeo(makeBeveledBox(0.18, 0.30, 0.36, 0.05, 0.015));
-      addPart(group, sGeo, silverMat, -0.515, 0.18, 0.16);
-      addPart(group, sGeo, silverMat, 0.515, 0.18, 0.16);
+      const silverMat = tr.mat({ color: silverTempleColor, roughness: 0.72, metalness: 0.06 });
+      const sGeo = tr.trackGeo(makeBeveledBox(0.11, 0.24, 0.28, 0.04, 0.015));
+      addPart(group, sGeo, silverMat, -0.495, 0.19, 0.12);
+      addPart(group, sGeo, silverMat, 0.495, 0.19, 0.12);
     }
   } else if (style === 'sue') {
     // Full blonde crown, soft side-swept face-framing bangs, and sculpted low ponytail
@@ -120,9 +120,9 @@ export function buildSculptedHair(
     addPart(group, tr.trackGeo(makeBeveledBox(0.98, 0.22, 0.34, 0.08, 0.025)), hairMat, -0.04, 0.54, 0.42, -0.22, 0.06, 0.08);
     addPart(group, tr.trackGeo(makeBeveledBox(0.42, 0.18, 0.28, 0.06, 0.02)), darkMat, 0.32, 0.44, 0.44, 0.06, -0.08, -0.08);
   } else {
-    // Franklin — adorable soft full kid hair cap with neat rounded bangs & full back
-    addPart(group, tr.trackGeo(makeBeveledBox(1.14, 0.22, 1.04, 0.11, 0.035)), hairMat, 0, 0.55, -0.01);
-    addPart(group, tr.trackGeo(makeBeveledBox(1.06, 0.18, 0.26, 0.07, 0.02)), hairMat, 0, 0.42, 0.46, 0.08, 0, 0.04);
+    // Franklin — adorable soft full kid hair cap with neat flush bangs & full back
+    addPart(group, tr.trackGeo(makeBeveledBox(1.12, 0.20, 1.02, 0.11, 0.035)), hairMat, 0, 0.53, -0.02);
+    addPart(group, tr.trackGeo(makeBeveledBox(1.02, 0.14, 0.16, 0.06, 0.02)), hairMat, 0, 0.41, 0.39, 0.06, 0, 0.03);
   }
 
   return group;

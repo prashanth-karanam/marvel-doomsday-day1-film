@@ -24,14 +24,27 @@ import {
   buildSue828Rig,
 } from './arena/day2Rigs';
 import { DAY2_DURATION, applyDay2CastPoses, computeDay2State } from './arena/day2Animator';
+import { createDay3Props } from './arena/day3Props';
+import { createDay3SkyDome } from './arena/day3Sky';
+import { createDay3Textures } from './arena/day3Textures';
+import {
+  DAY3_PORCH_FOG_COLOR,
+  DAY3_PORCH_FOG_DENSITY,
+  DAY3_YGG_FOG_COLOR,
+  DAY3_YGG_FOG_DENSITY,
+  createDay3World,
+} from './arena/day3World';
+import { buildLokiWardenRig, buildPeggyPorchRig, buildStevePorchRig } from './arena/day3Rigs';
+import { DAY3_DURATION, applyDay3CastPoses, computeDay3State } from './arena/day3Animator';
 import { ChevronDown, ChevronUp, Pause, Play, RotateCcw, Video } from 'lucide-react';
 
-type SeqId = 'seq1' | 'seq2';
+type SeqId = 'seq1' | 'seq2' | 'seq3';
 type ViewMode = 'film' | 'explore';
 
 const SEQ_META: Record<SeqId, { label: string; title: string; duration: number }> = {
   seq1: { label: 'Seq 1 · Latveria', title: 'Latveria: The Morning Before', duration: DAY1_DURATION },
   seq2: { label: 'Seq 2 · Earth-828', title: 'Earth-828: The House That Already Won', duration: DAY2_DURATION },
+  seq3: { label: 'Seq 3 · Yggdrasil & Porch', title: 'The End of Time & The Quiet Porch', duration: DAY3_DURATION },
 };
 
 function detectSoftwareGl(): boolean {
@@ -57,7 +70,10 @@ export default function App() {
   const initParams = useRef<URLSearchParams | null>(null);
   if (!initParams.current) initParams.current = new URLSearchParams(window.location.search);
 
-  const [seq, setSeq] = useState<SeqId>(() => (initParams.current!.get('seq') === 'seq2' ? 'seq2' : 'seq1'));
+  const [seq, setSeq] = useState<SeqId>(() => {
+    const q = initParams.current!.get('seq');
+    return q === 'seq3' ? 'seq3' : q === 'seq2' ? 'seq2' : 'seq1';
+  });
   const [mode, setMode] = useState<ViewMode>(() => (initParams.current!.get('mode') === 'explore' ? 'explore' : 'film'));
   const [playing, setPlaying] = useState<boolean>(() => initParams.current!.get('seek') === null);
   const [filmTime, setFilmTime] = useState<number>(() => {
@@ -192,8 +208,32 @@ export default function App() {
       ben: { ...CLOSED_LIP },
       johnny: { ...CLOSED_LIP },
       franklin: { ...CLOSED_LIP },
+      loki: { ...CLOSED_LIP },
+      steve: { ...CLOSED_LIP },
+      peggy: { ...CLOSED_LIP },
     };
     scene2.add(sky2.mesh, world2.group, props2.group, cast2.reed.root, cast2.sue.root, cast2.ben.root, cast2.johnny.root, cast2.franklin.root);
+
+    // --- SCENE 3: YGGDRASIL & QUIET PORCH (Sequence 3, Scenes 17–23) ---
+    const scene3 = new THREE.Scene();
+    scene3.background = new THREE.Color(DAY3_YGG_FOG_COLOR);
+    const fog3 = new THREE.FogExp2(DAY3_YGG_FOG_COLOR, DAY3_YGG_FOG_DENSITY);
+    scene3.fog = fog3;
+    scene3.environment = envTarget.texture;
+    scene3.environmentIntensity = 0.28;
+
+    const tex3 = createDay3Textures(maxAniso);
+    const sky3 = createDay3SkyDome();
+    const world3 = createDay3World(maxAniso, tex3);
+    world3.lights.yggKey.castShadow = !isSoftwareGl;
+    world3.lights.porchMoonKey.castShadow = !isSoftwareGl;
+    const props3 = createDay3Props(maxAniso, tex3, world3.anchors);
+    const cast3 = {
+      loki: buildLokiWardenRig(sharedGeo, baseTex),
+      steve: buildStevePorchRig(sharedGeo),
+      peggy: buildPeggyPorchRig(sharedGeo),
+    };
+    scene3.add(sky3.mesh, world3.group, props3.group, cast3.loki.root, cast3.steve.root, cast3.peggy.root);
 
     let lastCaptionKey = '';
     const applyFrame = (activeSeq: SeqId, t: number, dt: number, forceCam: boolean) => {
@@ -277,7 +317,7 @@ export default function App() {
           setCaption({ beatLabel: beat.beatLabel, speaker: beat.speaker, subtitle: beat.subtitle });
         }
         renderer.render(scene1, camera);
-      } else {
+      } else if (activeSeq === 'seq2') {
         const beat = computeDay2State(t);
         applyDay2CastPoses(cast2, beat);
         lipState.reed = dampLip(lipState.reed, beat.reedLip, dt, 15);
@@ -311,6 +351,51 @@ export default function App() {
           setCaption({ beatLabel: beat.beatLabel, speaker: beat.speaker, subtitle: beat.subtitle });
         }
         renderer.render(scene2, camera);
+      } else {
+        const beat = computeDay3State(t);
+        applyDay3CastPoses(cast3, beat);
+        lipState.loki = dampLip(lipState.loki, beat.lokiLip, dt, 15);
+        lipState.steve = dampLip(lipState.steve, beat.steveLip, dt, 15);
+        lipState.peggy = dampLip(lipState.peggy, beat.peggyLip, dt, 15);
+        applyFaceLipSync(cast3.loki.face, lipState.loki);
+        applyFaceLipSync(cast3.steve.face, lipState.steve);
+        applyFaceLipSync(cast3.peggy.face, lipState.peggy);
+
+        props3.props.keycardMesh.visible = beat.showStandaloneKeycard;
+        sky3.update(t, beat.modeBlend);
+        world3.update(t, dt, {
+          location: beat.location,
+          strandDrift: beat.strandDrift,
+          portalOpen: beat.portalOpen,
+          snowSpeed: beat.snowSpeed,
+        });
+        props3.update(t, dt, {
+          location: beat.location,
+          strandDrift: beat.strandDrift,
+          portalOpen: beat.portalOpen,
+        });
+        const fogHex = beat.location === 'porch' ? DAY3_PORCH_FOG_COLOR : DAY3_YGG_FOG_COLOR;
+        fog3.color.setHex(fogHex);
+        fog3.density = beat.location === 'porch' ? DAY3_PORCH_FOG_DENSITY : DAY3_YGG_FOG_DENSITY;
+        (scene3.background as THREE.Color).setHex(fogHex);
+
+        if (Math.abs(renderer.toneMappingExposure - beat.exposure) > 0.004) renderer.toneMappingExposure = beat.exposure;
+        if (forceCam || stateRef.current.mode === 'film') {
+          camera.position.set(...beat.camPos);
+          controls.target.set(...beat.camTarget);
+          if (Math.abs(camera.fov - beat.camFov) > 0.05) {
+            camera.fov = beat.camFov;
+            camera.updateProjectionMatrix();
+          }
+        }
+        controls.update();
+
+        const cKey = `s3|${beat.beatLabel}|${beat.speaker}|${beat.subtitle}`;
+        if (cKey !== lastCaptionKey) {
+          lastCaptionKey = cKey;
+          setCaption({ beatLabel: beat.beatLabel, speaker: beat.speaker, subtitle: beat.subtitle });
+        }
+        renderer.render(scene3, camera);
       }
     };
 
@@ -331,6 +416,10 @@ export default function App() {
     window.__seqSeek = seekImpl;
     window.__day1Seek = (sec: number) => seekImpl('seq1', sec);
     window.__day1Info = () => {
+      if (stateRef.current.seq === 'seq3') {
+        const b = computeDay3State(stateRef.current.filmTime);
+        return { seq: 'seq3', time: b.time, beatLabel: b.beatLabel, speaker: b.speaker, subtitle: b.subtitle, mode: stateRef.current.mode };
+      }
       if (stateRef.current.seq === 'seq2') {
         const b = computeDay2State(stateRef.current.filmTime);
         return { seq: 'seq2', time: b.time, beatLabel: b.beatLabel, speaker: b.speaker, subtitle: b.subtitle, mode: stateRef.current.mode };
@@ -364,10 +453,14 @@ export default function App() {
         let next = stateRef.current.filmTime + dt;
         if (next >= curDur) {
           if (stateRef.current.seq === 'seq1') {
-            // Seamlessly flow from Latveria (Scene 8) straight into Earth-828 (Scene 9)!
             stateRef.current.seq = 'seq2';
             stateRef.current.filmTime = 0;
             setSeq('seq2');
+            setFilmTime(0);
+          } else if (stateRef.current.seq === 'seq2') {
+            stateRef.current.seq = 'seq3';
+            stateRef.current.filmTime = 0;
+            setSeq('seq3');
             setFilmTime(0);
           } else {
             stateRef.current.filmTime = curDur;
@@ -416,6 +509,13 @@ export default function App() {
       world2.dispose();
       sky2.dispose();
       tex2.dispose();
+      cast3.loki.dispose();
+      cast3.steve.dispose();
+      cast3.peggy.dispose();
+      props3.dispose();
+      world3.dispose();
+      sky3.dispose();
+      tex3.dispose();
       baseTex.dispose();
       sharedGeo.dispose();
       envTarget.dispose();
@@ -551,7 +651,7 @@ export default function App() {
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              {(['seq1', 'seq2'] as SeqId[]).map((id) => {
+              {(['seq1', 'seq2', 'seq3'] as SeqId[]).map((id) => {
                 const active = seq === id;
                 return (
                   <button
@@ -571,7 +671,7 @@ export default function App() {
               })}
             </div>
             <span className="text-[11px] text-slate-400">
-              Scenes 1–16 of 136 · Press <kbd className="rounded bg-slate-800 px-1">Space</kbd> Play/Pause · <kbd className="rounded bg-slate-800 px-1">C</kbd> Orbit · <kbd className="rounded bg-slate-800 px-1">H</kbd> HUD
+              Scenes 1–23 of 136 · Press <kbd className="rounded bg-slate-800 px-1">Space</kbd> Play/Pause · <kbd className="rounded bg-slate-800 px-1">C</kbd> Orbit · <kbd className="rounded bg-slate-800 px-1">H</kbd> HUD
             </span>
           </div>
         </section>
