@@ -114,12 +114,12 @@ const SHOTS: ShotDef[] = [
     target: [[-3.38, 1.62, -1.85], [-3.32, 1.64, -1.85]],
     fov0: 52, fov1: 48, drift: 0.008,
   },
-  // Scene 11: Clean front-side two-shot — Reed & Sue side-by-side (zero overlap, both faces visible!)
+  // Scene 11: Clean well-spaced two-shot — Reed & Sue with full headroom, zero shoulder overlap!
   {
     t0: 14.0, t1: 26.0,
-    pos: [[3.25, 1.66, -3.95], [3.15, 1.64, -3.75]],
-    target: [[3.15, 1.52, -1.85], [3.18, 1.52, -1.85]],
-    fov0: 52, fov1: 46, drift: 0.008,
+    pos: [[3.15, 1.92, -4.35], [3.15, 1.88, -4.15]],
+    target: [[3.15, 1.68, -1.9], [3.15, 1.68, -1.9]],
+    fov0: 54, fov1: 50, drift: 0.008,
   },
   // Scene 12a: Warm sunlit living room — HOLD cleanly past Franklin's full line (38.8s) so convo is NEVER cut off!
   {
@@ -128,19 +128,19 @@ const SHOTS: ShotDef[] = [
     target: [[-1.85, 1.24, -0.95], [-1.92, 1.18, -1.05]],
     fov0: 54, fov1: 50, drift: 0.008,
   },
-  // Scene 12b: RAJAMOULI DRAMATIC IRONY — sunlit north window shadow bending backward on floor!
+  // Scene 12b: Backward north window shadow — shifted LEFT clear of Johnny's hair! Zero overlap w/ Scene 13!
   {
-    t0: 39.4, t1: 43.2,
-    pos: [[-0.35, 2.65, -0.45], [-0.55, 2.35, -0.95]],
-    target: [[-1.95, 0.05, -2.75], [-1.95, 0.05, -3.1]],
-    fov0: 46, fov1: 42, drift: 0.0,
+    t0: 39.4, t1: 43.0,
+    pos: [[-1.95, 2.35, -1.45], [-1.95, 2.15, -1.95]],
+    target: [[-1.95, 0.04, -3.55], [-1.95, 0.04, -3.95]],
+    fov0: 50, fov1: 46, drift: 0.0,
   },
-  // Scene 13: Clean front-3/4 Johnny & Ben uneasy beat (Johnny's expression turns serious!)
+  // Scene 13: Clean front-3/4 Ben & Johnny two-shot (both faces clearly visible during Ben & Johnny's exchange!)
   {
     t0: 43.0, t1: 52.5,
-    pos: [[-1.75, 1.68, -2.55], [-1.45, 1.66, -2.25]],
-    target: [[-0.75, 1.56, -1.05], [-0.65, 1.56, -1.1]],
-    fov0: 48, fov1: 42, drift: 0.008,
+    pos: [[-0.65, 1.78, -2.95], [-0.55, 1.76, -2.65]],
+    target: [[-1.45, 1.66, -0.95], [-1.4, 1.66, -1.0]],
+    fov0: 54, fov1: 50, drift: 0.008,
   },
   // Scene 14: Sue sees the faint noon hairline black crack across bright retro-blue sky!
   {
@@ -163,12 +163,12 @@ const SHOTS: ShotDef[] = [
     target: [[-2.52, 0.56, 3.65], [-2.52, 0.55, 3.64]],
     fov0: 42, fov1: 35, drift: 0.004,
   },
-  // Scene 16b: FRANKLIN'S FACE clear of bedside lamp! Innocent wide eyes & smooth speaking lips
+  // Scene 16b: FRANKLIN'S full round head & eyes comfortably framed (zero top hair crop!)
   {
     t0: 70.6, t1: 78.0,
-    pos: [[-1.65, 1.18, 3.35], [-1.78, 1.14, 3.22]],
-    target: [[-2.55, 0.98, 2.85], [-2.55, 0.98, 2.85]],
-    fov0: 44, fov1: 38, drift: 0.006,
+    pos: [[-1.42, 1.26, 3.68], [-1.58, 1.22, 3.52]],
+    target: [[-2.55, 1.08, 2.85], [-2.55, 1.08, 2.85]],
+    fov0: 48, fov1: 44, drift: 0.006,
   },
 ];
 
@@ -263,26 +263,26 @@ export function applyDay2CastPoses(
 ): void {
   const t = state.time;
 
-  // Reed stands near the twin radio (-4.95, 0.72, -1.65) in Scene 10, then beside desk, stepping left in Scene 15 so drawer macro is wide open!
+  // Reed stands near the twin radio (-4.95, 0.72, -1.65) in Scene 10, then comfortably spaced beside Sue in Scene 11!
   const reedAtDesk = seg(t, 13.5, 15.2);
   const reedStepLeft = seg(t, 58.8, 60.0);
-  cast.reed.root.position.set(lerp(lerp(-3.25, 3.55, reedAtDesk), 2.95, reedStepLeft), 0, lerp(-1.85, -1.85, reedAtDesk));
-  cast.reed.root.rotation.set(0, lerp(-Math.PI * 0.45, Math.PI * 0.86, reedAtDesk), 0);
-  const reedHeadY = t >= 15.0 && t < 26.0 ? -0.38 : t >= 59.5 ? 0.16 : 0.08;
+  cast.reed.root.position.set(lerp(lerp(-3.25, 3.82, reedAtDesk), 2.95, reedStepLeft), 0, lerp(-1.85, -1.85, reedAtDesk));
+  cast.reed.root.rotation.set(0, lerp(-Math.PI * 0.45, Math.PI * 0.96, reedAtDesk), 0);
+  const reedHeadY = t >= 15.0 && t < 26.0 ? -0.18 : t >= 59.5 ? 0.16 : 0.08;
   const reedHeadX = t >= 59.5 ? 0.32 : t >= 6.5 && t < 14.0 ? 0.16 : 0.04;
   applyIdleBreath(cast.reed, t, 0.3, state.reedLip, t >= 59.5 ? 0.14 : 0.06, reedHeadX, reedHeadY);
   cast.reed.rShoulder.rotation.set(t >= 59.5 ? -0.82 : t >= 6.5 && t < 14.0 ? -0.68 : -0.18, 0.12, -0.06);
   cast.reed.rElbow.rotation.set(-0.45, 0, 0);
 
-  // Sue: study doorway -> north window seam (-1.1, 0, -3.65) -> Franklin's bedside (-2.55, 0.54, 3.65)
+  // Sue: clearly separated left of Reed facing front-3/4 toward camera -> north window seam -> Franklin's bedside
   const sueToWindow = seg(t, 50.0, 52.8);
   const sueToBed = seg(t, 66.0, 68.8);
   cast.sue.root.position.set(
-    lerp(lerp(2.75, -1.1, sueToWindow), -3.25, sueToBed),
+    lerp(lerp(2.42, -1.1, sueToWindow), -3.25, sueToBed),
     0,
-    lerp(lerp(-1.95, -3.45, sueToWindow), 2.55, sueToBed)
+    lerp(lerp(-1.92, -3.45, sueToWindow), 2.55, sueToBed)
   );
-  cast.sue.root.rotation.set(0, lerp(lerp(Math.PI * 0.32, Math.PI, sueToWindow), 0.35, sueToBed), 0);
+  cast.sue.root.rotation.set(0, lerp(lerp(Math.PI * 0.88, Math.PI, sueToWindow), 0.35, sueToBed), 0);
   applyIdleBreath(cast.sue, t, 1.1, state.sueLip, 0.04, t >= 53.0 && t < 59.5 ? -0.22 : 0.06, 0.05);
   cast.sue.lShoulder.rotation.set(-0.34, 0.14, 0.08);
   cast.sue.lElbow.rotation.set(-0.62, 0, 0);

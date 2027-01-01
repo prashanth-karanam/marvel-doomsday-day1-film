@@ -137,26 +137,26 @@ const SHOTS: ShotDef[] = [
     target: [[0.0, 1.68, 1.25], [0.0, 1.68, 1.25]],
     fov0: 36, fov1: 32, drift: 0.005,
   },
-  // 17c: Clean Hero Throne Speaking Shot — spiky raven hair, expressive anime eyes & smooth 2D lip-sync!
+  // 17c: Clean Hero Throne Speaking Shot — FULL golden horn headroom + sharp emerald eyes!
   {
     t0: 8.2, t1: 14.5,
-    pos: [[0.28, 1.74, -0.35], [0.16, 1.70, -0.08]],
-    target: [[0.0, 1.62, 1.25], [0.0, 1.64, 1.25]],
-    fov0: 42, fov1: 38, drift: 0.007,
+    pos: [[0.34, 1.88, -0.78], [0.22, 1.86, -0.58]],
+    target: [[0.0, 1.82, 1.25], [0.0, 1.82, 1.25]],
+    fov0: 48, fov1: 45, drift: 0.006,
   },
-  // 18a: Macro insert on braided Earth-828 blue strand vs cold iron thread nudging closer
+  // 18a: Crisp macro on glowing braided Earth-828 retro-blue vs cold steel-iron strands
   {
     t0: 14.5, t1: 20.6,
-    pos: [[1.35, 2.65, -2.55], [0.75, 2.55, -2.95]],
-    target: [[0.0, 2.45, -4.55], [0.0, 2.42, -4.85]],
-    fov0: 44, fov1: 38, drift: 0.006,
+    pos: [[0.45, 2.55, -2.55], [0.15, 2.48, -3.15]],
+    target: [[0.0, 2.05, -4.65], [0.0, 2.0, -4.85]],
+    fov0: 48, fov1: 42, drift: 0.006,
   },
-  // 18b: Front-3/4 Loki at Yggdrasil balcony facing -z (full face & weary eyes visible)
+  // 18b: Front-3/4 Loki at Yggdrasil balcony facing -z (full curved gold horns clear below top bar!)
   {
     t0: 20.6, t1: 29.0,
-    pos: [[1.12, 2.02, -5.35], [0.85, 2.00, -5.05]],
-    target: [[0.0, 1.92, -3.55], [0.0, 1.92, -3.55]],
-    fov0: 46, fov1: 41, drift: 0.008,
+    pos: [[1.18, 2.15, -5.65], [0.95, 2.12, -5.35]],
+    target: [[0.0, 2.08, -3.55], [0.0, 2.08, -3.55]],
+    fov0: 50, fov1: 46, drift: 0.007,
   },
   // 19a: Emotional whiplash — wide peaceful cabin in dusk twilight, downward snow & warm porch glow
   {
@@ -165,12 +165,12 @@ const SHOTS: ShotDef[] = [
     target: [[0.0, 1.45, 0.2], [0.05, 1.42, 0.1]],
     fov0: 46, fov1: 42, drift: 0.0,
   },
-  // 19b: Warm porch front-3/4 — Steve sets down firewood & smiles warmly toward Peggy's window
+  // 19b: Warm porch front-3/4 — Steve sets down firewood with full headroom!
   {
     t0: 35.0, t1: 44.6,
-    pos: [[2.45, 1.88, 1.55], [2.15, 1.86, 1.35]],
-    target: [[1.15, 1.72, 0.25], [1.05, 1.74, 0.3]],
-    fov0: 48, fov1: 44, drift: 0.008,
+    pos: [[2.85, 1.98, 2.05], [2.55, 1.96, 1.85]],
+    target: [[1.15, 1.82, 0.25], [1.05, 1.82, 0.3]],
+    fov0: 52, fov1: 48, drift: 0.007,
   },
   // 20a: Low reveal — Loki stepping quietly out from the pines outside warm porchlight
   {
@@ -186,32 +186,32 @@ const SHOTS: ShotDef[] = [
     target: [[0.92, 1.45, 2.95], [0.92, 1.45, 2.95]],
     fov0: 48, fov1: 44, drift: 0.007,
   },
-  // 21a: Front-3/4 Loki on cold pine edge offering the weathered lie
+  // 21a: Front-3/4 Loki on cold pine edge with full curved gold horn headroom
   {
     t0: 67.4, t1: 74.6,
-    pos: [[0.55, 1.56, 2.25], [0.68, 1.54, 2.42]],
-    target: [[1.95, 1.40, 3.65], [1.95, 1.40, 3.65]],
-    fov0: 42, fov1: 38, drift: 0.007,
+    pos: [[0.35, 1.66, 2.05], [0.48, 1.64, 2.22]],
+    target: [[1.95, 1.56, 3.65], [1.95, 1.56, 3.65]],
+    fov0: 46, fov1: 43, drift: 0.007,
   },
   // 21b: Front-3/4 Steve on porch steps catching warm tungsten & cold dusk
   {
     t0: 74.6, t1: 85.8,
-    pos: [[1.45, 1.88, 3.85], [1.22, 1.86, 3.68]],
-    target: [[-0.08, 1.62, 2.25], [-0.08, 1.62, 2.25]],
-    fov0: 42, fov1: 38, drift: 0.007,
+    pos: [[1.45, 1.92, 3.95], [1.22, 1.9, 3.78]],
+    target: [[-0.08, 1.68, 2.25], [-0.08, 1.68, 2.25]],
+    fov0: 46, fov1: 42, drift: 0.007,
   },
-  // 21c: Macro close-up directly onto Loki's outstretched palm holding the golden brass TVA keycard!
+  // 21c: Close two-shot on Loki holding the brass TVA keycard cleanly with full horn headroom!
   {
     t0: 85.8, t1: 94.2,
-    pos: [[0.52, 1.48, 2.55], [0.72, 1.44, 2.75]],
-    target: [[1.62, 1.16, 3.35], [1.66, 1.16, 3.38]],
-    fov0: 40, fov1: 36, drift: 0.006,
+    pos: [[0.15, 1.58, 2.15], [0.35, 1.55, 2.35]],
+    target: [[1.68, 1.38, 3.45], [1.72, 1.38, 3.48]],
+    fov0: 48, fov1: 44, drift: 0.006,
   },
-  // 22a: Cleared right past Steve's shoulder so Peggy's warm face & brunette bob glow clearly in doorway!
+  // 22a: Shifted slightly further right so Peggy's full face glows clearly past Steve's shoulder!
   {
     t0: 94.2, t1: 99.8,
-    pos: [[1.96, 1.82, 0.35], [1.82, 1.80, 0.18]],
-    target: [[0.65, 1.66, -0.92], [0.65, 1.68, -0.92]],
+    pos: [[2.18, 1.82, 0.32], [2.04, 1.80, 0.16]],
+    target: [[0.65, 1.68, -0.92], [0.65, 1.68, -0.92]],
     fov0: 44, fov1: 40, drift: 0.008,
   },
   // 22b: Golden-amber TVA Time Door 100% unobstructed from SE clearing (clear of pine at 1.85, 6.4!)
@@ -221,12 +221,12 @@ const SHOTS: ShotDef[] = [
     target: [[3.15, 0.72, 4.95], [3.35, 0.72, 4.95]],
     fov0: 48, fov1: 44, drift: 0.006,
   },
-  // 23: From porch looking OUT onto Loki's devastated face — warm cabin glow framing his confession!
+  // 23: From porch looking OUT onto Loki's devastated face — FULL golden horn headroom!
   {
     t0: 102.6, t1: 112.0,
-    pos: [[0.35, 1.56, 2.05], [0.15, 1.68, 1.75]],
-    target: [[1.95, 1.38, 3.65], [1.95, 1.36, 3.65]],
-    fov0: 42, fov1: 46, drift: 0.006,
+    pos: [[0.15, 1.68, 1.75], [-0.05, 1.78, 1.45]],
+    target: [[1.95, 1.52, 3.65], [1.95, 1.50, 3.65]],
+    fov0: 48, fov1: 52, drift: 0.006,
   },
 ];
 

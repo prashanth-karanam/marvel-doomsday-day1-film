@@ -165,12 +165,12 @@ const SHOTS: ShotDef[] = [
     target: [[-0.45, 1.28, -2.55], [0.45, 1.32, -3.15], [1.1, 1.35, -3.4]],
     fov0: 52, fov1: 48, drift: 0.006,
   },
-  // 3. VICTOR'S FACE & CHALK — lip-sync visible!
+  // 3. VICTOR'S FACE & CHALK — pulled slightly back & raised so top hair NEVER clips!
   {
     t0: 8.6, t1: 12.6,
-    pos: [[2.0, 1.94, -3.82], [2.2, 1.92, -3.68]],
-    target: [[3.35, 1.82, -2.85], [3.35, 1.8, -2.88]],
-    fov0: 42, fov1: 40, drift: 0.01,
+    pos: [[1.65, 2.02, -4.05], [1.85, 1.98, -3.92]],
+    target: [[3.35, 1.92, -2.85], [3.35, 1.9, -2.88]],
+    fov0: 46, fov1: 44, drift: 0.008,
   },
   // 4. TACTILE MACRO INSERT — Unpolished Raw-Iron Mask (foreshadowing Scene 8!)
   {
@@ -179,12 +179,12 @@ const SHOTS: ShotDef[] = [
     target: [[-2.45, 1.48, -3.88], [-2.45, 1.5, -3.88]],
     fov0: 34, fov1: 31, drift: 0.006,
   },
-  // 5. VICTOR'S EYELINE ("was there wind?") — face + eye catchlight + real lip movement
+  // 5. VICTOR'S EYELINE ("was there wind?") — face + eye catchlight + full headroom
   {
     t0: 15.8, t1: 19.4,
-    pos: [[4.95, 1.92, -3.45], [4.75, 1.9, -3.55]],
-    target: [[3.32, 1.82, -2.86], [3.32, 1.8, -2.88]],
-    fov0: 42, fov1: 40, drift: 0.01,
+    pos: [[5.15, 2.0, -3.65], [4.95, 1.98, -3.72]],
+    target: [[3.32, 1.92, -2.86], [3.32, 1.9, -2.88]],
+    fov0: 46, fov1: 44, drift: 0.008,
   },
   // 6. ELEMENTAL VISUAL POV ("Look at the snow.") — outside upward snow (Scene 3)
   {
@@ -256,12 +256,12 @@ const SHOTS: ShotDef[] = [
     target: [[0.5, -10.2, -34.0], [-2.5, -4.5, -44.0]],
     fov0: 48, fov1: 46, drift: 0.0,
   },
-  // 16. SCENE 8 — "THE UNLIT FORGE": Clean front-3/4 angle showing Victor's face, Boris, speaking lips & bare palm on raw iron!
+  // 16. SCENE 8 — "THE UNLIT FORGE": Clean front-3/4 angle with full headroom for Victor & Boris!
   {
     t0: 82.8, t1: 94.0,
-    pos: [[-3.85, 1.86, -4.55], [-3.55, 1.82, -4.35], [-3.35, 1.78, -4.15]],
-    target: [[-2.35, 1.66, -3.25], [-2.32, 1.68, -3.35], [-2.3, 1.68, -3.4]],
-    fov0: 48, fov1: 42, drift: 0.008,
+    pos: [[-4.1, 1.96, -4.78], [-3.82, 1.92, -4.58], [-3.6, 1.88, -4.38]],
+    target: [[-2.35, 1.78, -3.25], [-2.32, 1.8, -3.35], [-2.3, 1.8, -3.4]],
+    fov0: 50, fov1: 46, drift: 0.008,
   },
 ];
 
